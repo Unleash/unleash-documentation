@@ -275,6 +275,9 @@ navigation:
                     path: pages/integrate/jira-cloud-plugin-usage.mdx
                     slug: integrate/jira-cloud-plugin-usage
 
+              - page: n8n
+                path: pages/integrate/n8n.mdx
+                slug: integrate/n8n
               - page: ServiceNow
                 availability: beta
                 path: pages/integrate/servicenow.mdx
@@ -363,7 +366,9 @@ navigation:
           - page: Compare Unleash OSS and Unleash Enterprise
             slug: support/oss-comparison
             path: pages/support/oss-comparison.mdx
-
+          - page: Plans and billing
+            slug: support/billing
+            path: pages/support/billing.mdx
           - page: Contribute to Unleash
             slug: contributing
             path: pages/contribute.mdx
@@ -812,8 +817,6 @@ navigation:
             href: https://gitlab.com/afontaine/unleash_ex
           - link: Haskell
             href: https://github.com/finn-no/unleash-client-haskell
-          - link: Kotlin
-            href: https://github.com/silvercar/unleash-client-kotlin
           - link: NestJS
             href: https://github.com/pmb0/nestjs-unleash
           - link: PHP (Minds)
