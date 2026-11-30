@@ -26,14 +26,14 @@ Treat it like a new teammate: give it its own identity in Unleash, a role that l
 Because Devin Cloud runs in Cognition's cloud rather than on your machine, we default to the [remote MCP server](/integrate/mcp#remote-mcp-server), which is available on Unleash Enterprise.
 
 On other plans, install the [Unleash plugin](#cloud-plugin) from the Devin marketplace, or add the [local MCP server](#cloud-local).
-In the Devin CLI and Devin Desktop, you can use either local or remote MCP server.
+In the Devin CLI and Devin Desktop, you can use either the local or the remote MCP server.
 </Note>
 
 ## Prerequisites
 
 Before you begin, make sure you have the following:
 
-- A Devin account: Organization-wide MCP servers require permission to manage MCP servers in your Devin organization
+- A Devin account: Adding a server for your whole organization requires the **Manage MCP Servers** permission
 - An Unleash instance: Cloud or self-hosted, reachable from Devin. See [Network access](#network-access)
 - A token for Devin to use, unless you connect with browser login: A [service account token](/concepts/service-accounts) (Enterprise) or a [personal access token](/concepts/api-tokens-and-client-keys#personal-access-tokens)
 - For the remote MCP server: The remote MCP server [enabled on your instance](/integrate/mcp#enable-the-remote-mcp-server)
@@ -110,7 +110,7 @@ Use the local MCP server if your Unleash plan doesn't include the remote MCP ser
    - **Environment Variables**: `UNLEASH_BASE_URL` set to your instance URL, without `/api`, and `UNLEASH_PAT` set to your token
 6. Click **Add**, then click **Use MCP** to start a session that uses the server.
 
-To declare the server in a plugin's `.mcp.json` file instead ("Edit source" in the web UI), use this format:
+To declare the server in a plugin's `.mcp.json` file instead, select **Edit source** in the web app and use this format:
 
 ```json title=".mcp.json"
 {
@@ -295,7 +295,7 @@ These variables apply only to Devin on your machine. The CLI also adds the plugi
 Run `devin mcp list` to check that the server is configured, then start a session and ask: "List my Unleash projects".
 
 <Note>
-The Devin CLI and Devin Desktop import MCP servers from other coding assistants by default, including the `.mcp.json` file of Claude Code. If you already use Unleash with another assistant, Devin might already have the server, and adding it again gives you two copies of every tool. To turn off the import for a tool, see [Configuration import](https://docs.devin.ai/cli/reference/configuration/read-config-from).
+The Devin CLI and Devin Desktop import MCP servers from other coding assistants by default, including the `.mcp.json` file of Claude Code. If you already use Unleash with another assistant, Devin might already have the server, and adding it again gives you two copies of every tool. To turn off the import from an assistant, see [Configuration import](https://docs.devin.ai/cli/reference/configuration/read-config-from).
 </Note>
 
 ### Set permissions
