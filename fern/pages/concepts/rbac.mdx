@@ -5,7 +5,7 @@ keywords: rbac, role-based access control, permissions, root roles, project role
 og:site_name: Unleash Documentation
 og:title: Role-based Access Control in Unleash
 max-toc-depth: 3
-last-updated: July 30, 2026
+last-updated: November 30, 2026
 ---
 
 <Button small outlined className="version-button" href="/support/availability">v4.0</Button>
@@ -32,6 +32,22 @@ own [custom root roles](#custom-root-roles) and [custom project roles](#custom-p
 | **Viewer** | Root    | Users with the root viewer role can only read root resources in Unleash. Viewers can be added to specific projects as project members. Users with the viewer role may not view API tokens.                                                                                                                                                                          | All versions       |
 | **Owner**  | Project | Users with the project owner role have full control over the project, and can add and manage other users within the project context, manage feature flags within the project, and control advanced project features like archiving and deleting the project.                                                                                                      | [Enterprise](https://www.getunleash.io/pricing) |
 | **Member** | Project | Users with the project member role are allowed to view, create, and update feature flags within a project, but have limited permissions in regards to managing the project's user access and can not archive or delete the project.                                                                                                                               | [Enterprise](https://www.getunleash.io/pricing) |
+
+### What the Editor role includes
+
+The Editor root role comes with a fixed set of [root permissions](#root-permissions). Some of these permissions apply to pages under **Admin settings**, which is why Editors see part of that menu.
+
+With the Editor root role, you can:
+
+- View backend and frontend API tokens in **Admin settings > Access control > API access**. Creating, updating, and deleting these tokens requires the Admin root role or a custom root role with the matching [API token permissions](#api-token-permissions).
+- Create projects.
+- Create, update, and delete [integrations](#integration-permissions), [context fields](#context-field-permissions), [segments](#segment-permissions), [strategies](#strategy-permissions), and [tag types](#tag-type-permissions).
+- Create and update global [release templates](#release-template-permissions).
+- Update [applications](#application-permissions).
+
+Managing users, groups, roles, service accounts, single sign-on, and instance settings requires the Admin root role.
+
+To give users a different set of root permissions, such as an Editor without access to API tokens, create a [custom root role](#custom-root-roles).
 
 ## Custom root roles
 

@@ -6,6 +6,7 @@ og:title: Provisioning - Automate user and group management with SCIM
 description: SCIM automates user and group provisioning between an identity provider (IdP) and Unleash. This makes it easy to manage users and groups directly through your SSO provider.
 keywords: scim, provisioning, user management, groups, identity provider, sso
 max-toc-depth: 3
+last-updated: November 30, 2026
 ---
 
 <Button small outlined className="version-button" href="/support/availability">v6.1</Button> <Button small href="https://www.getunleash.io/plans" className="cta-button">Enterprise</Button>
@@ -20,6 +21,21 @@ Our implementation supports user and group provisioning, but not password syncin
 
 See our how-to guides on setting up provisioning for [Okta](/provisioning/how-to-setup-provisioning-with-okta) or [Entra](/provisioning/how-to-setup-provisioning-with-entra).
 
+## Assign roles to provisioned users
+
+SCIM provisions users and groups. You assign roles in Unleash. Every user created through SCIM starts with the Viewer [root role](/concepts/rbac#predefined-roles).
+
+To control roles from your identity provider, assign the roles to provisioned groups:
+
+1. In your identity provider, push the group to Unleash through SCIM.
+2. In the Unleash Admin UI, go to **Admin settings > User config > Groups**, open the provisioned group, and click **Edit**.
+3. Select the root role that members of the group should have, such as Admin, Editor, or a [custom root role](/concepts/rbac#custom-root-roles).
+4. Click **Save**.
+
+Members of the group inherit the group's root role. When you add a user to the group or remove them from it in your identity provider, SCIM updates the membership in Unleash and the user's access follows.
+
+To give the same group access to a project, assign it a project role in the project's **Settings > User access**. For more on how groups grant permissions, see [User groups](/concepts/rbac#user-groups).
+
 ## Retain admin access
 
-When setting up a SCIM integration with Unleash, you must configure a method for role management to avoid being locked out of admin accounts. To do this, either assign the admin role to an IdP group that is synced with Unleash or create a dedicated, non-SCIM managed recovery admin account for emergency use. For full instructions, including what to do if you're already locked out, see our complete [troubleshooting guide](/support/troubleshooting#got-locked-out-of-an-admin-account-after-configuring-scim).
+When setting up a SCIM integration with Unleash, you must configure a method for role management to avoid being locked out of admin accounts. To do this, either assign the admin role to an IdP group that is synced with Unleash or create a dedicated, non-SCIM managed recovery admin account for emergency use. In Unleash v8.0 and later, you can enable provisioning only after a group with the Admin root role and at least one member exists. For full instructions, including what to do if you're already locked out, see our complete [troubleshooting guide](/support/troubleshooting#got-locked-out-of-an-admin-account-after-configuring-scim).
