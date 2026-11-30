@@ -84,6 +84,8 @@ Fortunately, AWS Lambda receives a signal when AWS decides that the Lambda insta
 The code below shows how to add the listener in the “global” part of our function in order to destroy the Unleash SDK gracefully. It also flushes any outstanding metrics back to the Unleash API.
 
 ```javascript
+import { destroyWithFlush } from "unleash-client";
+
 let unleash;
 
 process.on("SIGTERM", async () => {

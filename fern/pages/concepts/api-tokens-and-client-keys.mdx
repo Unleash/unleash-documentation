@@ -5,7 +5,7 @@ og:title: API tokens and client keys - Authenticate SDKs and integrations with U
 description: Unleash uses API tokens to authenticate SDKs, Unleash Edge, integrations, and automation. Learn about token types, how Unleash stores tokens, and how to create and rotate them.
 keywords: api tokens, client keys, authentication, backend tokens, frontend tokens, personal access tokens, secure tokens, token storage, token rotation
 max-toc-depth: 3
-last-updated: October 26, 2026
+last-updated: November 30, 2026
 ---
 
 Unleash uses API tokens to authenticate consuming clients such as [SDKs](/sdks), [Unleash Edge](/unleash-edge), and other tools and automation.
@@ -230,7 +230,7 @@ The following table provides a summary of what actions different roles can perfo
 ## Create an API token
 
 Depending on your [permissions](#api-token-permissions), you can create API tokens in the Unleash Admin UI in four ways:
-- **Admin settings > Access control > API access**: for backend or frontend tokens; requires the Admin root role, or a custom root role with [API token permissions](#api-token-permissions).
+- **Admin settings > Access control > API access**: for backend or frontend tokens; requires the Admin root role, or a custom root role with [API token permissions](#api-token-permissions). Users with the Editor root role can view these tokens.
 - **Admin settings > Service accounts > New service account**: for creating a service account and assigning a token.
 - **Settings > API access** inside a project: for project-specific backend or frontend tokens; permitted for project Members or users with a [corresponding root role](#api-token-permissions).
 - **Profile > View profile settings > Personal API tokens**: for [personal access tokens](#personal-access-tokens).
@@ -238,6 +238,8 @@ Depending on your [permissions](#api-token-permissions), you can create API toke
 Unleash shows the complete token once, right after you create it. Copy it before you close the confirmation. Token lists show a token's name, type, and scope only.
 
 To create tokens programmatically, use the [create API token](/api/create-api-token), [create project API token](/api/create-project-api-token), [create personal access token](/api/create-pat), or [create service account token](/api/create-service-account-token) endpoint. For [secure tokens](#token-versions), the create response is the only response that includes the complete token in the `secret` field.
+
+To manage the token lifecycle from an external system, such as a secrets manager or an internal automation workflow, call these endpoints with a [service account token](/concepts/service-accounts), or manage tokens with [Terraform](/integrate/terraform#api-tokens). Unleash remains the system that issues and stores the tokens.
 
 ## Token expiry and rotation
 

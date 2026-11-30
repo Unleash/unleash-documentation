@@ -430,8 +430,10 @@ navigation:
             skip-slug: true
             contents:
               - endpoint: GET /api/client/features
+                slug: edge-get-features
               - endpoint: POST /api/client/features
               - endpoint: GET /api/client/features/{feature_name}
+                slug: edge-get-feature
               - endpoint: POST /api/client/metrics
               - endpoint: POST /api/client/metrics/bulk
               - endpoint: POST /api/client/register
