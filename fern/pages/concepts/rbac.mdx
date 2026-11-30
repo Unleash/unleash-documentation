@@ -45,7 +45,11 @@ With the Editor root role, you can:
 - Create and update global [release templates](#release-template-permissions).
 - Update [applications](#application-permissions).
 
-Managing users, groups, roles, service accounts, single sign-on, and instance settings requires the Admin root role.
+Other root-level tasks require more than the Editor role:
+
+- Managing users, groups, roles, and service accounts requires the Admin root role.
+- Changing single sign-on settings requires the Admin root role or a custom root role with [authentication permissions](#authentication-permissions).
+- Changing instance settings, such as banners, maintenance mode, and CORS origins, requires the Admin root role or a custom root role with [instance maintenance permissions](#instance-maintenance-permissions).
 
 To give users a different set of root permissions, such as an Editor without access to API tokens, create a [custom root role](#custom-root-roles).
 

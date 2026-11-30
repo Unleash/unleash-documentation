@@ -144,12 +144,12 @@ Edge finds the AWS region and credentials through the AWS SDK's default configur
 
 For the full list of settings, see [Using environment variables to globally configure AWS SDKs and tools](https://docs.aws.amazon.com/sdkref/latest/guide/environment-variables.html) in the AWS documentation.
 
-The credentials need the `s3:GetObject` and `s3:PutObject` permissions on the bucket. Edge stores its snapshot as the following JSON objects:
+The credentials need the `s3:GetObject` and `s3:PutObject` permissions on the bucket. Edge stores its snapshot as JSON objects with the following keys. Each key starts with a forward slash, so use the keys exactly as shown in object-level IAM policies or restore scripts:
 
-- `unleash-features.json`
-- `unleash-tokens.json`
-- `unleash-license-state.json`
-- `unleash-last-event-ids.json`
+- `/unleash-features.json`
+- `/unleash-tokens.json`
+- `/unleash-license-state.json`
+- `/unleash-last-event-ids.json`
 
 ```shell
 docker run -d \
