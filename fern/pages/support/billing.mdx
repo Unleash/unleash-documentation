@@ -18,15 +18,15 @@ Your plan determines the per-seat price and the commercial terms.
 | | Open Source | Pay-as-you-go | Enterprise |
 |---|---|---|---|
 | Price | Free | \$75 per seat per month | Custom annual contract |
-| Billing method | None | Credit card, monthly | Invoice |
-| Contract term | None | Monthly, no commitment | Annual |
+| Billing method | None | Credit card; charged monthly on Unleash Cloud, annually upfront when self-hosted | Invoice |
+| Contract term | None | Monthly on Unleash Cloud; 12-month minimum when self-hosted | Annual |
 | Support | Community | Standard support, response within 1 business day | Standard or Premium, response tiered by severity |
 | Trial | Not applicable | 14 days, no credit card required | Contact sales |
 </StickyTable>
 
 ## Hosting models
 
-Your hosting model is a separate choice from your plan. It determines whether an API traffic allowance applies, whether a seat minimum applies, and what uptime Unleash commits to. See [hosting options](/deploy/hosting-options) for the architecture of each.
+Your hosting model is a separate choice from your plan. It determines whether an API traffic allowance applies, what seat minimum, contract term, and billing schedule apply, and what uptime Unleash commits to. See [hosting options](/deploy/hosting-options) for the architecture of each.
 
 <StickyTable>
 | | Unleash Cloud | Self-hosted | Hybrid |
@@ -36,6 +36,8 @@ Your hosting model is a separate choice from your plan. It determines whether an
 | Included API traffic | 53 million requests per month on pay-as-you-go; agreed in contract on Enterprise | Not applicable, traffic goes to your own servers | Agreed in contract |
 | Overage rate | \$5 per additional million requests on pay-as-you-go; agreed in contract on Enterprise | Not applicable | Agreed in contract |
 | Seat minimum | None | 5 seats on pay-as-you-go; agreed in contract on Enterprise | Agreed in contract |
+| Contract term | Monthly on pay-as-you-go; annual on Enterprise | 12-month minimum on pay-as-you-go; annual on Enterprise | Annual |
+| Billing schedule | Charged monthly on pay-as-you-go; agreed in contract on Enterprise | Charged annually upfront on pay-as-you-go; agreed in contract on Enterprise | Agreed in contract |
 | Uptime commitment | 99.9% on pay-as-you-go, 99.99% on Enterprise | Not applicable, you operate the service | Agreed in contract |
 </StickyTable>
 
@@ -145,7 +147,9 @@ Add-ons are quoted per customer, because each one is tailored to specific requir
 
 ## Self-hosted Enterprise billing
 
-Self-hosted deployments are billed on the same per-seat basis as Unleash Cloud. On pay-as-you-go, self-hosting has a 5-seat minimum; on an Enterprise contract, the minimum is agreed in your contract. You run the infrastructure; Unleash provides the Enterprise build and a license key. See [License keys](/deploy/license-keys) for how to install and rotate one.
+Self-hosted deployments are billed on the same per-seat basis as Unleash Cloud. You run the infrastructure; Unleash provides the Enterprise build and a license key. See [License keys](/deploy/license-keys) for how to install and rotate one.
+
+On pay-as-you-go, self-hosting requires a minimum of 5 seats and a 12-month commitment, charged to a credit card annually upfront rather than monthly. Unleash does not offer a shorter term or a smaller seat count for self-hosted pay-as-you-go. If you need monthly billing or fewer seats, use Unleash Cloud instead. On an Enterprise contract, the seat minimum and the contract term are agreed in your contract.
 
 Self-hosting removes the Unleash Cloud API traffic allowance, because traffic goes to your own servers. It does not remove the cost of running the service. You take on the infrastructure, upgrades, monitoring, and on-call coverage, and each additional Edge location adds to that.
 
@@ -153,7 +157,7 @@ In a large organization, this is usually a question of operational ownership rat
 
 ## Trials
 
-The pay-as-you-go plan includes a 14-day trial with no credit card required, on either [Unleash Cloud](https://www.getunleash.io/plans/enterprise-payg) or a [self-hosted instance](https://www.getunleash.io/plans/enterprise-payg-self-hosted). The trial provides the full Enterprise feature set.
+The pay-as-you-go plan includes a 14-day trial with no credit card required, on either [Unleash Cloud](https://www.getunleash.io/plans/enterprise-payg) or a [self-hosted instance](https://www.getunleash.io/plans/enterprise-payg-self-hosted). The trial provides the full Enterprise feature set. If you continue with a self-hosted instance after the trial, see [Self-hosted Enterprise billing](#self-hosted-enterprise-billing) for the seat minimum and contract term that apply.
 
 When your trial ends, you'll get an email notification about the instance being scheduled for deletion. After a few more days, the instance and all its data will be deleted (no data retention). If you think you need more time to make a decision after the trial is over and want to avoid any data loss, reach out to our support team.
 
@@ -170,7 +174,7 @@ Unleash does not publish Enterprise contract prices. Enterprise agreements are q
 
 If you need a detailed quote, [contact sales](https://www.getunleash.io/plans/enterprise). To size a proposal accurately, have the following ready: your average daily frontend traffic, average session duration, and the number of application instances or Kubernetes pods that will connect to Unleash.
 
-The [pay-as-you-go plan](https://www.getunleash.io/pricing) is priced publicly at \$75 per seat per month and requires no contract, so you can determine your cost for a self-service deployment without contacting us.
+The [pay-as-you-go plan](https://www.getunleash.io/pricing) is priced publicly at \$75 per seat per month, so you can determine your cost for a self-service deployment without contacting us. On Unleash Cloud, pay-as-you-go has no minimum term. Self-hosted pay-as-you-go requires 5 seats and a 12-month commitment, charged annually upfront.
 
 ## Frequently asked questions
 
@@ -194,7 +198,7 @@ Running Unleash Open Source is free to license but not free to operate. Budget f
 </Accordion>
 
 <Accordion title="Can I self-host and still get Enterprise features?">
-Yes. Enterprise is available as a self-hosted, hybrid, or Unleash Cloud deployment, at the same per-seat price. Self-hosting is common among customers with data residency or regulatory requirements, because flag evaluation and end-user context stay entirely within your infrastructure. See [hosting options](/deploy/hosting-options).
+Yes. Enterprise is available as a self-hosted, hybrid, or Unleash Cloud deployment, at the same per-seat price. On pay-as-you-go, self-hosting requires a minimum of 5 seats and a 12-month commitment, charged annually upfront. Self-hosting is common among customers with data residency or regulatory requirements, because flag evaluation and end-user context stay entirely within your infrastructure. See [hosting options](/deploy/hosting-options).
 </Accordion>
 
 <Accordion title="Do I need a seat for everyone who needs to see a flag?">
