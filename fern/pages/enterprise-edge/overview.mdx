@@ -6,7 +6,7 @@ keywords: enterprise edge, edge, caching, scalability, performance, resilience, 
 og:site_name: Unleash
 og:title: Enterprise Edge Overview
 max-toc-depth: 3
-last-updated: May 27, 2026
+last-updated: November 30, 2026
 ---
 
 <Button small href="https://www.getunleash.io/plans" className="cta-button">Enterprise</Button>
@@ -89,6 +89,15 @@ Enterprise Edge hosted is available in the following data centers:
 **South America:**
 - sa-east-1 (São Paulo)
 
+### Routing and regional failover
+
+When you run Enterprise Edge hosted in more than one region, your SDKs use a single Edge URL. Latency-based DNS routing sends each client to the region that responds fastest for that client.
+
+Unleash monitors the health of each region. If a region is unreachable for 90 seconds, DNS stops resolving to that region and clients connect to the next closest healthy region. Failover is automatic and requires no change to your SDK configuration.
+
+While clients move to another region, SDKs keep evaluating flags from their local cache.
+
+For how Unleash Cloud handles availability and disaster recovery, see [Hosting options](/deploy/hosting-options#cloud-hosted) and [Scaling Unleash](/guides/scaling-unleash).
 
 ## Enterprise Edge self-hosted
 

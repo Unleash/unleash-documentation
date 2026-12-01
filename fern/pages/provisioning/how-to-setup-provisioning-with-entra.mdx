@@ -12,6 +12,7 @@ og:site_name: Unleash Documentation
 og:title: Set up Entra provisioning | Unleash
 max-toc-depth: 2
 slug: provisioning/how-to-setup-provisioning-with-entra
+last-updated: November 30, 2026
 ---
 
 <Button small outlined className="version-button" href="/support/availability">v6.1</Button><Button small href="https://www.getunleash.io/plans" className="cta-button">Enterprise</Button>
@@ -130,3 +131,7 @@ You should remove all unnecessary properties. This ensures that Entra will reach
 <Frame background="subtle">
 ![Enable provisioning](/assets/scim-entra-config-8.png)
 </Frame>
+
+## Assign roles to provisioned users
+
+Users created through SCIM start with the Viewer root role. To manage root roles and project access from your identity provider, assign roles to the groups you push to Unleash. See [Assign roles to provisioned users](/concepts/scim#assign-roles-to-provisioned-users).

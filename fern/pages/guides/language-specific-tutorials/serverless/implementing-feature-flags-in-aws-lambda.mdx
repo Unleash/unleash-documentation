@@ -6,7 +6,7 @@ keywords: serverless, feature, flags, feature flags, unleash
 og:site_name: "Unleash Documentation"
 og:title: "Serverless feature flags: How to"
 max-toc-depth: 3
-last-updated: July 28, 2026
+last-updated: November 30, 2026
 ---
 
 Developers can add feature flagging capabilities to serverless functions and validate new parts of them. Leveraging feature flags gives you complete control over feature exposure and simplifies serverless function versioning management.
@@ -84,6 +84,8 @@ Fortunately, AWS Lambda receives a signal when AWS decides that the Lambda insta
 The code below shows how to add the listener in the “global” part of our function in order to destroy the Unleash SDK gracefully. It also flushes any outstanding metrics back to the Unleash API.
 
 ```javascript
+import { destroyWithFlush } from "unleash-client";
+
 let unleash;
 
 process.on("SIGTERM", async () => {
