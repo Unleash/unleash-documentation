@@ -204,11 +204,32 @@ To add an activation strategy with a constraint to a feature flag, do the follow
 1. Open the Admin UI and go to the feature flag you'd like to add a strategy to.
 2. Select the environment you want to configure and click **Add strategy**.
 3. Under **Set up manually**, click **Configure**.
-4. In the **Targeting** tab, go to the **Constraints** section, and click **Add constraint**.
-5. Select a context field to constrain on, for example, `email`.
-6. Set your desired operator, for example, `STR_ENDS_WITH`.
-7. Enter a value that the operator should evaluate, such as `@user.com`, and click **Add values**. Then click **Done**.
-8. Click **Save strategy**.
+4. Under **Target audience**, select **A subset of users**.
+5. In the **Constraints** section, click **Add constraint**.
+6. Select a context field to constrain on, for example, `email`.
+7. Set your desired operator, for example, `STR_ENDS_WITH`.
+8. Enter a value that the operator should evaluate, such as `@user.com`, and press Enter. To add several values at once, separate them with commas.
+9. Under **Rollout percentage**, set how much of that audience gets the feature.
+10. Click **Save strategy**.
+
+The strategy form shows all settings on a single page:
+
+- **Target audience**: Who the strategy applies to. Select **Everyone** to target the entire user base in the environment, or **A subset of users** to limit the strategy with [segments](/concepts/segments) and [constraints](#constraints).
+- **Rollout percentage**: How much of the target audience is exposed. Expand **Advanced** to change the [stickiness](/concepts/stickiness) and group ID.
+- **Variants**: Optional [strategy variants](/concepts/strategy-variants). Without variants, everyone gets the same experience.
+- **Strategy status**: Set the status to **Inactive** to save the strategy without exposing anyone to it until you activate it.
+
+The **In plain text** panel at the bottom of the form summarizes who the strategy targets with the current settings.
+
+<Accordion title="Using Unleash 8.3 or earlier?">
+Before Unleash 8.4, the strategy form is split into three tabs instead of a single page:
+
+- **General**: Set the rollout percentage, stickiness, and `groupId`, and the strategy status.
+- **Targeting**: Add segments under **Segments** and constraints under **Constraints**. To add constraint values, click **Add values**, enter the values, and click **Done**.
+- **Variants**: Click **Add variant** to add strategy variants. Toggle **Custom percentage** to give a variant a fixed weight.
+
+The steps are otherwise the same: click **Add strategy**, then under **Set up manually**, click **Configure**, complete the tabs you need, and click **Save strategy**.
+</Accordion>
 
 <Frame background="subtle">
 ![The Add strategy dialog with the options Use project default, Set up manually, and Start from a template](/assets/add-strategy-dialog.png)

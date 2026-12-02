@@ -104,9 +104,9 @@ A variant has three components that define it:
     - a type: This defines the data format of the payload and can be one of the following options: `string`, `json`, `csv`, or `number`.
     - a value: The payload data associated with the variant. The format of the data must correspond with the one specified in the type property.
 
-Open the gradual rollout strategy, select the **Variants** tab, and click **Add variant**. Enter a unique name for the variant. For the purpose of this tutorial, we’ve created 2 variants: `variantA` and `variantB`. In a real-world use case, we recommend more specific names to be comprehensible and relevant to the versions of the feature you’re referencing. Create additional variants if you need to test more versions.
+Open the gradual rollout strategy and, in the **Variants** section, click **Add variant**. Enter a unique name for the variant. For the purpose of this tutorial, we’ve created 2 variants: `variantA` and `variantB`. In a real-world use case, we recommend more specific names to be comprehensible and relevant to the versions of the feature you’re referencing. Create additional variants if you need to test more versions.
 
-Next, decide the percentage of users to target for each variant, known as the variant weight. By default, 50% of users will be targeted between 2 variants. For example, 50% of users within the 35% of users targeted from the rollout percentage you defined earlier would experience `variantA`. Toggle **Custom percentage** to change the default variant weights.
+Next, decide the percentage of users to target for each variant, known as the variant weight. By default, 50% of users will be targeted between 2 variants. For example, 50% of users within the 35% of users targeted from the rollout percentage you defined earlier would experience `variantA`. To change the default variant weights, enter a percentage in a variant's **Weight** field.
 
 <Frame background="subtle">
   ![You can configure multiple strategy variants for A/B testing within the gradual rollout form.](/assets/use-case-experiment-variants.png)

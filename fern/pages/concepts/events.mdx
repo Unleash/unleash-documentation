@@ -298,6 +298,14 @@ Generated when you delete existing features as part of an import job. The `data.
 
 Generated when you drop all existing tags as part of a configuration import. The `data.name` is `"all-feature-tags"`. See [drop-features](#drop-features) for an example.
 
+#### `feature-payload-schema-updated`
+
+Generated when you set or change the [payload schema](/concepts/dynamic-configuration#payload-schemas) of a feature flag. `data.schema` contains the new schema. `preData.schema` contains the previous schema, or `preData` is null if the flag had no payload schema.
+
+#### `feature-payload-schema-deleted`
+
+Generated when you delete the [payload schema](/concepts/dynamic-configuration#payload-schemas) of a feature flag. `preData.schema` contains the deleted schema and `data` is null.
+
 #### `feature-potentially-stale-on`
 
 Generated when Unleash marks a feature flag as potentially stale due to exceeding the expected lifetime of its [feature flag type](/concepts/feature-flags#feature-flag-types). `preData` and `data` are null.

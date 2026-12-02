@@ -58,6 +58,8 @@ For instance, if you were to have three variable variants and two fixed variants
 
 Variants can have an associated payload in a JSON, CSV, number, or string format. You can use this to add more context or data to a payload that you can access on the client.
 
+To validate JSON payloads against a schema and edit them with a form, see [Dynamic configuration](/concepts/dynamic-configuration).
+
 ### Variant stickiness
 
 When you have one variant in an activation strategy, stickiness does not matter. In the case of multiple variants, variant stickiness is derived from the stickiness defined on the activation strategy.
@@ -71,11 +73,13 @@ In the Admin UI, go to the feature flag you'd like to define variants for and do
 
 1. Select the environment you want to configure and click **Add strategy**.
 2. Under **Set up manually**, click **Configure**.
-3. Go to the **Variants** tab and click **Add variant**.
-4. Enter the variant name and an optional payload.
+3. In the **Variants** section, click **Add variant**.
+4. Enter a **Variant name**. Optionally, select a **Payload type** and enter the payload in the **Value** field.
 5. Optionally, click **Add variant** again to add more variants.
-6. Toggle **Custom percentage** for [fixed weights](#weight-type), if required.
+6. To give a variant a [fixed weight](#weight-type), enter a percentage in its **Weight** field or drag the handles on the weight bar. To return all variants to variable weights, click **Reset all to automatic**.
 7. Click **Save strategy**.
+
+If you use Unleash 8.3 or earlier, see the [tabbed strategy form](/concepts/activation-strategies#add-an-activation-strategy).
 
 ## Fallback variant
 
