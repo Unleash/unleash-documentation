@@ -1,73 +1,31 @@
 ---
-title: Dynamic configuration
-description: Use feature flags with JSON variant payloads to change application settings at runtime, and add a payload schema to validate every value before it reaches your applications.
-keywords: dynamic configuration, remote configuration, remote config, runtime configuration, payload schema, JSON Schema, typed variants, variant payload, strategy variants
+title: Typed variants
+description: Attach a payload schema to a feature flag to validate the JSON payloads of its strategy variants and edit them with a form in the Unleash Admin UI.
+keywords: typed variants, payload schema, JSON Schema, variant payload, JSON payload validation, strategy variants
 og:site_name: Unleash Documentation
-og:title: Dynamic Configuration with Payload Schemas
+og:title: Typed Variants and Payload Schemas
 max-toc-depth: 3
-last-updated: December 2, 2026
+last-updated: December 3, 2026
 ---
 
 <Button small outlined className="version-button" href="/support/availability">v8.4</Button> <Button small href="https://www.getunleash.io/plans" className="cta-button">Enterprise</Button>
 
-Dynamic configuration lets you change the settings of a running application without redeploying it. In Unleash, a configuration is a [feature flag](/concepts/feature-flags) whose [strategy variants](/concepts/strategy-variants) carry a JSON payload. Your application reads the payload through an Unleash SDK and applies the values at runtime.
+Typed variants are [strategy variants](/concepts/strategy-variants) whose JSON payloads Unleash validates against a payload schema. A payload schema is a [JSON Schema](https://json-schema.org/) document attached to a feature flag. It describes the fields, types, and allowed values of the flag's JSON variant payloads.
 
-A payload schema defines the structure of that JSON payload. Once a flag has a payload schema, Unleash validates every JSON variant payload against it before saving, and the Unleash Admin UI replaces the raw JSON editor with a form generated from the schema.
+Once a flag has a payload schema, Unleash does the following:
 
-Use dynamic configuration for values such as:
+- Validates every JSON variant payload against the schema before saving it.
+- Checks every change to the schema against the payloads already stored for the flag.
+- Shows a form generated from the schema as the default way to edit a payload in the Unleash Admin UI. The raw JSON editor remains available.
+
+A payload schema can describe any JSON structure that your application reads from a variant payload. For example:
 
 - The model, token limit, and system prompt of an AI integration.
 - Log levels and sampling rates.
 - Rate limits, timeouts, retry policies, and circuit breaker thresholds.
 - Maintenance messages and minimum supported client versions.
 
-## How configuration differs from release flags
-
-Dynamic configuration uses the same building blocks as release flags: [projects](/concepts/projects), [environments](/concepts/environments), [activation strategies](/concepts/activation-strategies), [change requests](/concepts/change-requests), and the [event log](/concepts/events). The way you use them differs.
-
-| Aspect | Release flag | Configuration |
-|---|---|---|
-| Lifetime | Short-lived. You remove the flag after the rollout. | Long-lived. The flag stays for as long as the setting exists. |
-| What changes | Targeting: who gets the feature. | The payload: which values the application receives. |
-| Value | Enabled or disabled, optionally a variant name. | A structured JSON document. |
-| Targeting | Gradual rollouts and experiments. | The same value for everyone in an environment, with different values for specific users or services when needed. |
-| How the application reads it | `isEnabled` checks across the codebase. | `getVariant` at a few entry points, with the payload passed on to the code that needs it. |
-
-Because a configuration is long-lived, choose a [feature flag type](/concepts/feature-flags#feature-flag-types) with a permanent expected lifetime, or [adjust the expected lifetime](/concepts/feature-flags#configure-expected-lifetime), so that the flag stays active instead of becoming potentially stale.
-
-## Create a configuration
-
-<Steps>
-  <Step title="Create a feature flag">
-    In the Unleash Admin UI, [create a feature flag](/guides/how-to-create-feature-flags), for example `llm-config`.
-  </Step>
-  <Step title="Add a strategy">
-    Select the environment you want to configure and click **Add strategy**. Under **Set up manually**, click **Configure**.
-
-    To deliver the same values to everyone in the environment, select **Everyone** under **Target audience** and set **Rollout percentage** to 100%.
-  </Step>
-  <Step title="Add a variant with a JSON payload">
-    In the **Variants** section, click **Add variant** and enter a **Variant name**. Set **Payload type** to **JSON** and enter the configuration values in the **Value** field. For example:
-
-    ```json
-    {
-      "model": "claude-opus-5-5",
-      "max_tokens": 8000
-    }
-    ```
-  </Step>
-  <Step title="Save and enable">
-    Click **Save strategy**, then enable the flag in the environment.
-  </Step>
-</Steps>
-
-To deliver different values to a subset of users or services, add a second strategy that targets **A subset of users** with [constraints](/concepts/activation-strategies#constraints) or [segments](/concepts/segments) and its own variant. Unleash evaluates strategies in order, so place the more restrictive strategy first. Each variant holds a complete JSON document, and Unleash delivers the payload of the matching variant in full.
-
-## Payload schemas
-
-A payload schema is a [JSON Schema](https://json-schema.org/) document attached to a feature flag. It describes the fields, types, and allowed values of the flag's JSON variant payloads.
-
-Payload schemas work as follows:
+## How payload schemas work
 
 - A feature flag has at most one payload schema. The schema applies to all environments and all strategies of the flag.
 - Unleash validates variant payloads of type `json`, and saves payloads of type `string`, `csv`, and `number` as entered.
@@ -76,7 +34,13 @@ Payload schemas work as follows:
 
 To create, edit, or delete a payload schema, you need the **Update feature flags** [project permission](/concepts/rbac#project-level-permissions).
 
-### Create a payload schema
+## Create a payload schema
+
+You can add a payload schema to a flag before or after you [add variants with a JSON payload](/concepts/strategy-variants#configure-strategy-variants) to its strategies.
+
+<Frame background="subtle">
+![A feature flag's Overview tab with the Payload section and its Add schema button in the flag details panel](/assets/typed-variants-add-schema.png)
+</Frame>
 
 1. In the Unleash Admin UI, open the feature flag.
 2. On the **Overview** tab, in the **Payload** section of the flag details panel, click **Add schema**.
@@ -85,8 +49,12 @@ To create, edit, or delete a payload schema, you need the **Update feature flags
     - **Use a template**: Choose a predefined schema for a common use case.
     - **Import JSON Schema**: Paste a JSON Schema document, or click **Upload .json** to upload a file of up to 100 KB.
 4. Click **Use these fields** to load the result into the **Payload schema** editor.
-5. Edit the schema in the editor. The **Preview** pane shows the form that people fill in when they add a variant payload.
+5. If needed, adjust the schema in the editor. The **Preview** pane shows the form that people fill in when they add a variant payload.
 6. Click **Save schema**.
+
+<Frame background="subtle">
+![The Create payload schema dialog with the Examples option selected, showing a JSON payload the flag already uses and a preview of the resulting form](/assets/typed-variants-create-schema.png)
+</Frame>
 
 <AccordionGroup>
   <Accordion title="How Unleash suggests a schema from examples">
@@ -100,18 +68,18 @@ To create, edit, or delete a payload schema, you need the **Update feature flags
     - A value that every example shares for a required property becomes the property's default.
     - The schema lists the payloads it was based on under the `examples` keyword.
 
-    Unleash suggests a schema when every stored JSON payload is an object or an array. Review the suggested schema before you save it. For example, widen an enum if you plan to allow values that no variant uses yet.
+    Unleash suggests a schema when the stored JSON payloads are either all objects or all arrays. If the payloads mix objects and arrays, the suggestion lists the payloads under `examples` and leaves the structure for you to define. Review the suggested schema before you save it. For example, widen an enum if you plan to allow values that no variant uses yet.
   </Accordion>
   <Accordion title="Available schema templates">
     Templates give you a complete schema that you can adjust to your needs.
 
-    | Category | Template | Use it to configure |
+    | Category | Template | Describes |
     |---|---|---|
     | AI | Anthropic config | Runtime settings for a Claude Messages API call. |
     | AI | OpenAI config | Runtime settings for an OpenAI chat completion. |
     | AI | Google Gemini config | Runtime settings for a Gemini `generateContent` call. |
     | Operational | Log level | Minimum log severity, with per-logger overrides. |
-    | Operational | Maintenance mode | Taking a surface offline with a message and an optional end time. |
+    | Operational | Maintenance mode | A surface that is offline, with a message and an optional end time. |
     | Operational | Minimum version | The lowest client version allowed, with a message and update URL. |
     | Operational | Allow list | A set of unique identifiers that are allowed. |
     | Resilience | Retry and timeout policy | Timeout and exponential backoff for an outbound call. |
@@ -120,7 +88,7 @@ To create, edit, or delete a payload schema, you need the **Update feature flags
   </Accordion>
 </AccordionGroup>
 
-### Edit variant payloads with a form
+## Edit variant payloads with a form
 
 When a flag has a payload schema, the **Value** field of the variant form shows the JSON payload as a form based on the flag's schema. Each field uses an input that matches its type: a dropdown for enums, a checkbox for booleans, a date picker for `date-time` strings, and an **Add item** button for arrays, with a counter when the schema limits the number of items. The form uses the `title` and `description` keywords of each property as the field label and help text.
 
@@ -136,7 +104,7 @@ The form supports schemas whose root is an object or an array, built from the fo
 
 For schemas that use `$ref`, `oneOf`, `anyOf`, `allOf`, `not`, `if`/`then`/`else`, `prefixItems`, or `patternProperties`, the variant form shows the JSON editor. Unleash validates payloads against the full schema in both views.
 
-### Payload validation
+## Payload validation
 
 Unleash validates JSON variant payloads against the flag's payload schema whenever a payload is saved:
 
@@ -147,13 +115,17 @@ Unleash validates JSON variant payloads against the flag's payload schema whenev
 
 The strategy form validates payloads as you type, for example when a required field is empty, a value has the wrong type, or a string does not match its format. You can save the strategy once every payload matches the schema.
 
+<Frame background="subtle">
+![The strategy form showing a variant payload as a form, with an error that the payload does not match the flag's payload schema because the required property max_tokens is missing](/assets/typed-variants-payload-validation.png)
+</Frame>
+
 When Unleash rejects a change outside the strategy form, for example when you apply a release template or save a strategy through the API, the error names the variant and the reason:
 
 ```text
-The json payload of variant "default" does not match the payload schema of feature "llm-config": data/max_tokens must be integer
+The json payload of variant "default" does not match the payload schema of feature "llm-settings": data/max_tokens must be integer
 ```
 
-### Change a payload schema
+## Change a payload schema
 
 To edit a payload schema, open the feature flag, open the actions menu in the **Payload** section, and select **Edit**.
 
@@ -165,7 +137,7 @@ When you change a schema, Unleash checks it against every JSON payload already s
 
 The editor runs this check as you type. If stored payloads do not match, it shows the first mismatch below the editor, including the variant name and where the payload is stored, and the number of other payloads that do not match.
 
-While any stored payload does not match the new schema, Unleash rejects the save. This prevents a schema change, such as removing an enum value or adding a required field, from invalidating a configuration that applications already receive.
+While any stored payload does not match the new schema, Unleash rejects the save. This prevents a schema change, such as removing an enum value or adding a required field, from invalidating payloads that applications already receive.
 
 To make a breaking change to a schema:
 
@@ -173,23 +145,23 @@ To make a breaking change to a schema:
 2. Update the variant payloads to the new structure.
 3. Update the schema again to remove the old structure.
 
-### Delete a payload schema
+## Delete a payload schema
 
 To delete a payload schema, open the actions menu in the **Payload** section of the flag overview, select **Delete**, and confirm with **Delete schema**.
 
 Deleting a schema keeps all stored variant payloads as they are. Unleash stops validating the flag's payloads, and the variant form returns to the plain JSON editor.
 
-## Read configuration in your application
+## Read typed variants in your application
 
-Applications read a configuration with the `getVariant` method of an [Unleash SDK](/sdks). The variant's payload value is a string that contains the JSON document. Unleash enforces payload schemas when you save a value, so your existing SDK versions read validated payloads without changes.
+Applications read a typed variant the same way as any other variant, with the `getVariant` method of an [Unleash SDK](/sdks). The variant's payload value is a string that contains the JSON document. Unleash enforces payload schemas when you save a payload, so your existing SDK versions read validated payloads without changes.
 
 The following example uses the [Node.js SDK](/sdks/node):
 
 ```js
 const defaults = { model: 'claude-sonnet-5-5', max_tokens: 4000 };
 
-function getLlmConfig(context) {
-  const variant = unleash.getVariant('llm-config', context);
+function getLlmSettings(context) {
+  const variant = unleash.getVariant('llm-settings', context);
 
   if (!variant.enabled || variant.payload?.type !== 'json') {
     return defaults;
@@ -199,17 +171,11 @@ function getLlmConfig(context) {
 }
 ```
 
-Follow these practices when you read configuration:
-
-- **Define defaults in code.** If the flag is disabled in the environment, if no strategy matches, or if the SDK has not yet fetched data, `getVariant` returns the [fallback variant](/concepts/strategy-variants#fallback-variant), which has no payload. Decide which values your application uses in that case.
-- **Read once per request.** Call `getVariant` once at the entry point of a request or job and pass the parsed values on. This keeps the values consistent for the duration of the request, even if the configuration changes in between.
-- **Keep payloads small.** SDKs hold all flag configuration in memory and download it again whenever it changes. Store large datasets, such as pricing tables, elsewhere and reference them from the payload.
+Define defaults in code. If the flag is disabled in the environment, if no strategy matches, or if the SDK has not yet fetched data, `getVariant` returns the [fallback variant](/concepts/strategy-variants#fallback-variant), which has no payload.
 
 <Warning>
 Keep secrets out of payloads. Variant payloads are visible to everyone with access to the flag, stored in the event log, and included in exports. Store API keys and credentials in a secrets manager.
 </Warning>
-
-To see which values a given context receives, use the [Playground](/concepts/playground).
 
 ## Import and export
 

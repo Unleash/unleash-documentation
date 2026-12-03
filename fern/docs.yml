@@ -110,9 +110,9 @@ navigation:
               - page: Feature flag variants
                 hidden: true
                 path: pages/concepts/feature-flag-variants.mdx
-              - page: Dynamic configuration
+              - page: Typed variants
                 availability: beta
-                path: pages/concepts/dynamic-configuration.mdx
+                path: pages/concepts/typed-variants.mdx
               - page: Segments
                 path: pages/concepts/segments.mdx
               - page: Unleash context
