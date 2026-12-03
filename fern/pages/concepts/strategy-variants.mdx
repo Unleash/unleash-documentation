@@ -1,31 +1,22 @@
 ---
 title: Strategy variants
-description: Variants let you expose different versions of a feature to users for A/B and multivariate testing, configured within activation strategies.
-keywords: strategy variants, variants, ab testing, multivariate testing, variant weight, payload, stickiness, activation strategies
+description: Strategy variants let you return different versions of a feature to different users, with an optional payload, for A/B and multivariate testing.
+keywords: strategy variants, variants, ab testing, multivariate testing, variant weight, payload, payload schema, typed variants, JSON Schema, stickiness, activation strategies
 og:site_name: Unleash Documentation
 og:title: Strategy Variants for A/B and Multivariate Testing
 max-toc-depth: 3
-last-updated: December 2, 2026
+last-updated: December 3, 2026
 ---
 
 <Button small outlined className="version-button" href="/support/availability">v5.4</Button>
 
-## Overview
+Strategy variants let you return different versions of a feature to different users, for example, in A/B and multivariate tests. You define variants on the [activation strategies](/concepts/activation-strategies) of a feature flag. When a strategy matches a user, the Unleash SDK returns one of the strategy's variants to your application.
 
-Variants let you expose different versions of a feature to users, for example, as part of A/B and multivariate testing. By defining variants, you can extend a feature flag's payload with additional data.
-Variants are configured within the feature flag's [activation strategies](/concepts/activation-strategies).
+A variant has the following properties:
 
-<div class="hero-video">
-    <iframe width="560" height="315" src="https://www.youtube-nocookie.com/embed/M0oyGHtva0o" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-</div>
-
-A variant consists of three components:
-
-- Name:  unique identifier for the variant within the strategy. Use this to identify the variant in your clients.
-- Weight: The [variant weight](#variant-weight) determines the likelihood of users receiving a specific variant.
-- Optional payload: You can add a payload to deliver more data or context. Define this if you want to return data in addition to the `enabled`/`disabled` value of the flag. The payload has:
-  - Type: The format of the data (`string`, `json`, `csv`, or `number`).
-  - Value: The data itself, matching the specified type.
+- **Name**: Identifies the variant in your application. The name must be unique within the strategy.
+- **Weight**: The share of the strategy's users who get the variant. See [Variant weight](#variant-weight).
+- **Payload**: Optional data that Unleash returns together with the variant. See [Variant payload](#variant-payload).
 
 <Frame background="subtle">
   ![The strategy form for a gradual rollout strategy, with two variants in the Variants section, each with a weight of 50%](/assets/strategy-variant-creation-form.png)
@@ -33,57 +24,62 @@ A variant consists of three components:
 
 ## Variant weight
 
-The weight of a variant specifies how often it will be assigned to users. Weights are numbers between 0 and 100, with up to one decimal place of precision.
-
-For multiple variants, the total weight must equal 100. Based on the  [weight type](#weight-type), Unleash balances weights automatically.
+The weight of a variant is the percentage of the strategy's users who get that variant. A weight is a number between 0 and 100 with up to one decimal place. The weights of all variants in a strategy add up to 100.
 
 ### Weight type
 
-There are two kinds of variant weight types: variable and fixed. At least one variant must use a variable weight.
+A variant has one of two weight types:
 
-- Variable weight: Adjusts automatically based on other variable weights and "unused" weight from fixed variants, if any. This is the default type.
-- Fixed weight: Remains constant regardless of other variants.
+- **Variable**: Unleash calculates the weight from the weights of the other variants. This is the default.
+- **Fixed**: You set the weight, and it stays the same when you add or remove other variants.
+
+A strategy with variants needs at least one variant with a variable weight, and the fixed weights can add up to at most 100.
 
 ### Weight calculation example
 
-To calculate what the weight of a variable variant is, Unleash first subtracts the sum of fixed weights from 100 and then distributes the remaining weight evenly among the variable variants.
+To calculate variable weights, Unleash subtracts the sum of the fixed weights from 100 and distributes the remainder evenly among the variable variants.
 
-For instance, if you were to have three variable variants and two fixed variants weighted at 25 and 15 respectively, the process would look like this:
+For example, for a strategy with three variable variants and two fixed variants with weights of 25 and 15:
 
-1. Subtract the fixed weight from the total available: 100 - (25 + 15) = 60
-2. Divide the remainder by the number of variable variants: 60 / 3 = 20
-3. Assign each variable variant the same (rounded to one decimal precision) weight: 20
+1. Subtract the fixed weights from 100: 100 - (25 + 15) = 60.
+2. Divide the remainder by the number of variable variants: 60 / 3 = 20.
+3. Each variable variant gets a weight of 20.
 
 ## Variant payload
 
-Variants can have an associated payload in a JSON, CSV, number, or string format. You can use this to add more context or data to a payload that you can access on the client.
+A variant can have a payload: data that your application receives together with the variant name. A payload has a type and a value. The type is one of `string`, `json`, `csv`, or `number`, and the value must match the type. SDKs return the value as a string, whatever the type.
 
-To validate JSON payloads against a schema and edit them with a form, see [Typed variants](/concepts/typed-variants).
+To validate JSON payloads against a schema and edit them with a form, add a [payload schema](#payload-schemas) to the feature flag.
 
-### Variant stickiness
+<Warning>
+Keep secrets out of payloads. Variant payloads are visible to everyone with access to the flag, stored in the event log, and included in exports. Store API keys and credentials in a secrets manager.
+</Warning>
 
-When you have one variant in an activation strategy, stickiness does not matter. In the case of multiple variants, variant stickiness is derived from the stickiness defined on the activation strategy.
-[Stickiness](/concepts/stickiness) is evaluated based on [context data](/concepts/unleash-context) and it ensures that the same user consistently sees the same variant. If no context data is provided, the traffic is spread randomly for each request.
+## Variant stickiness
 
-To reassign users to different variants using an existing stickiness parameter, modify the `groupId` of the activation strategy. This provides a different input to the stickiness calculation.
+Variants use the [stickiness](/concepts/stickiness) of their activation strategy. Stickiness ensures that the same user consistently gets the same variant, based on a field of the [Unleash context](/concepts/unleash-context), such as the user ID. If the context does not include the stickiness field, Unleash assigns a variant at random on each evaluation.
+
+To reassign users to different variants without changing the stickiness field, change the `groupId` of the activation strategy.
 
 ## Configure strategy variants
 
-In the Admin UI, go to the feature flag you'd like to define variants for and do the following:
+To add variants to a feature flag, do the following:
 
-1. Select the environment you want to configure and click **Add strategy**.
-2. Under **Set up manually**, click **Configure**.
+1. In the Unleash Admin UI, open the feature flag.
+2. Select the environment you want to configure and click **Add strategy**. Under **Set up manually**, click **Configure**. To add variants to an existing strategy, edit the strategy.
 3. In the **Variants** section, click **Add variant**.
 4. Enter a **Variant name**. Optionally, select a **Payload type** and enter the payload in the **Value** field.
 5. Optionally, click **Add variant** again to add more variants.
-6. To give a variant a [fixed weight](#weight-type), enter a percentage in its **Weight** field or drag the handles on the weight bar. To return all variants to variable weights, click **Reset all to automatic**.
+6. To give a variant a [fixed weight](#weight-type), enter a percentage in its **Weight** field or drag the handles on the weight bar. The **Weight** field appears once the strategy has two or more variants. To return all variants to variable weights, click **Reset all to automatic**.
 7. Click **Save strategy**.
 
 If you use Unleash 8.3 or earlier, see the [tabbed strategy form](/concepts/activation-strategies#add-an-activation-strategy).
 
 ## Fallback variant
 
-If no variant matches in the given context or if the flag is disabled, Unleash returns a fallback variant:
+When no variant applies, SDKs return a fallback variant with the name `disabled`. The fallback variant has no payload.
+
+If the flag is disabled, or no activation strategy matches the context, the fallback variant looks like this:
 
 ```json
 {
@@ -93,17 +89,28 @@ If no variant matches in the given context or if the flag is disabled, Unleash r
 }
 ```
 
+If the flag is enabled but the matching strategy has no variants, `feature_enabled` is `true`:
+
+```json
+{
+  "name": "disabled",
+  "enabled": false,
+  "feature_enabled": true
+}
+```
+
+The exact field names depend on the SDK. For example, some SDKs use `featureEnabled`. See the [documentation of your SDK](/sdks).
+
 ## Activation strategy order
 
-Unleash evaluates activation strategies in order. Therefore, when using multiple activation strategies with variants, define your most restrictive activation strategy first, followed by gradually broader activation strategies.
+Unleash evaluates the activation strategies of a flag in order and returns a variant from the first strategy that matches. When several strategies have variants, place the most restrictive strategy first, followed by broader ones.
 
-In the following example, we defined a new checkout flow with two activation strategies: one for internal users matching the company email address, and one for all users. We start by defining the internal activation strategy first, as it is more restrictive.
-For this strategy, we defined a variant called `internal-sign-up-flow` that returns the string 'Sign up internally' in the payload. For the second strategy, we defined two variants: `new-sign-up-flow` and `old-sign-up-flow`, that return 'Sign up now' and 'Sign up today' strings respectively.
+In the following example, a sign-up flow has two activation strategies. The first strategy targets internal users, based on their company email address, and has a single variant. The second strategy targets all users and has two variants, each with a weight of 50%.
 
-By defining the more restrictive strategy first, we ensure that all internal users get the 'Sign up internally' message, while all other users get a 50-50 split between the 'Sign up now' and 'Sign up today' versions.
+Because the more restrictive strategy comes first, internal users always get its variant, and all other users are split evenly between the two variants of the second strategy.
 
 <Frame background="subtle">
-  ![strategy_variants example](/assets/strategy-variants-example.png)
+  ![A feature flag with two gradual rollout strategies: the first has an email constraint and one variant, and the second has two variants with a weight of 50% each](/assets/strategy-variants-example.png)
 </Frame>
 
 ## Client SDK support
@@ -113,6 +120,150 @@ Strategy variants require Unleash 5.4 or later. For the minimum version of each 
 Backend SDKs evaluate strategy variants locally. If an SDK version predates strategy variant support, it does not evaluate them and returns the [fallback variant](#fallback-variant).
 
 Frontend SDKs receive variants that the Unleash server, [Unleash Edge](/unleash-edge), or the [Frontend API](/concepts/front-end-api) has already evaluated, so they work with strategy variants without evaluating them locally.
+
+## Payload schemas
+
+<Button small outlined className="version-button" href="/support/availability">v8.4</Button> <Button small href="https://www.getunleash.io/plans" className="cta-button">Enterprise</Button> <span data-badge-type="availability" title="Beta" class="fern-docs-badge large blue subtle rounded-full">Beta</span>
+
+A payload schema is a [JSON Schema](https://json-schema.org/) document attached to a feature flag. It describes the fields, types, and allowed values of the flag's JSON variant payloads. A variant whose payload is validated against a payload schema is also called a typed variant.
+
+Once a flag has a payload schema, Unleash [validates every JSON variant payload](#payload-validation) against it before saving, and [checks every schema change](#change-a-payload-schema) against the payloads already stored for the flag. In the Unleash Admin UI, you [edit payloads in a form](#edit-variant-payloads-with-a-form) generated from the schema, with the raw JSON editor still available.
+
+A payload schema can describe any JSON structure that your application reads from a variant payload, such as the model and token limit of an AI integration, rate limits and timeouts, or a maintenance message.
+
+| Property | Details |
+|---|---|
+| Scope | One schema per feature flag. It applies to all environments and all strategies of the flag. |
+| Validated payloads | Payloads of type `json`. Unleash saves payloads of type `string`, `csv`, and `number` as entered. |
+| Schema format | JSON Schema draft 2020-12. If the schema includes a `$schema` keyword, its value must be `https://json-schema.org/draft/2020-12/schema`. |
+| String formats | Unleash validates standard formats, such as `date-time`, `email`, `uri`, `uuid`, `ipv4`, and `hostname`. |
+| SDK support | All SDK versions. Unleash enforces the schema when a payload is saved, so applications read validated payloads without changes. |
+| Required permission | Update feature flags [project permission](/concepts/rbac#project-level-permissions), to create, edit, or delete a schema. |
+
+### Create a payload schema
+
+You can add a payload schema to a flag before or after you [add variants with a JSON payload](#configure-strategy-variants) to its strategies.
+
+<Frame background="subtle">
+![A feature flag's Overview tab with the Payload section and its Add schema button in the flag details panel](/assets/payload-schema-add-schema.png)
+</Frame>
+
+1. In the Unleash Admin UI, open the feature flag.
+2. On the **Overview** tab, in the **Payload** section of the flag details panel, click **Add schema**.
+3. Under **Start from**, select one of the following:
+    - **Examples**: Unleash suggests a schema based on the JSON payloads that the flag's variants already use.
+    - **Use a template**: Choose a predefined schema for a common use case.
+    - **Import JSON Schema**: Paste a JSON Schema document, or click **Upload .json** to upload a file of up to 100 KB.
+4. Click **Use these fields** to load the result into the **Payload schema** editor.
+5. If needed, adjust the schema in the editor. The **Preview** pane shows the form that people fill in when they add a variant payload.
+6. Click **Save schema**.
+
+<Frame background="subtle">
+![The Create payload schema dialog with the Examples option selected, showing a JSON payload the flag already uses and a preview of the resulting form](/assets/payload-schema-create-schema.png)
+</Frame>
+
+<AccordionGroup>
+  <Accordion title="How Unleash suggests a schema from examples">
+    The **Examples** option lists every distinct JSON payload stored for the flag in its strategies, pending change requests, and release plans. Unleash suggests a schema that all of these payloads match, using the following rules:
+
+    - Each property gets the type of its values: string, integer, number, boolean, object, or array.
+    - A property is required if every example includes it with a non-null value.
+    - A property that is null in some examples also allows null.
+    - A string property becomes an enum when it has between two and eight distinct values across the examples and at least one of them appears in more than one example. Otherwise, the property stays a plain string.
+    - A string property whose every value is an RFC 3339 timestamp gets the `date-time` format.
+    - A value that every example shares for a required property becomes the property's default.
+    - The schema lists the payloads it was based on under the `examples` keyword.
+
+    Unleash suggests a schema when the stored JSON payloads are either all objects or all arrays. If the payloads mix objects and arrays, the suggestion lists the payloads under `examples` and leaves the structure for you to define. Review the suggested schema before you save it. For example, widen an enum if you plan to allow values that no variant uses yet.
+  </Accordion>
+  <Accordion title="Available schema templates">
+    Templates give you a complete schema that you can adjust to your needs.
+
+    | Category | Template | Describes |
+    |---|---|---|
+    | AI | Anthropic config | Runtime settings for a Claude Messages API call. |
+    | AI | OpenAI config | Runtime settings for an OpenAI chat completion. |
+    | AI | Google Gemini config | Runtime settings for a Gemini `generateContent` call. |
+    | Operational | Log level | Minimum log severity, with per-logger overrides. |
+    | Operational | Maintenance mode | A surface that is offline, with a message and an optional end time. |
+    | Operational | Minimum version | The lowest client version allowed, with a message and update URL. |
+    | Operational | Allow list | A set of unique identifiers that are allowed. |
+    | Resilience | Retry and timeout policy | Timeout and exponential backoff for an outbound call. |
+    | Resilience | Rate limit | Allowed requests per time window, plus burst. |
+    | Resilience | Circuit breaker | When to open a circuit and when to probe it again. |
+  </Accordion>
+</AccordionGroup>
+
+### Edit variant payloads with a form
+
+When a flag has a payload schema, the **Value** field of the variant form shows the JSON payload as a form based on the flag's schema. Each field uses an input that matches its type: a dropdown for enums, a checkbox for booleans, a date picker for `date-time` strings, and an **Add item** button for arrays, with a counter when the schema limits the number of items. The form uses the `title` and `description` keywords of each property as the field label and help text.
+
+Use the **Form** and **JSON** toggle to switch between the form and the raw JSON editor.
+
+The form supports schemas whose root is an object or an array, built from the following:
+
+- Objects with named `properties`
+- Objects with `additionalProperties`, shown as key-value pairs
+- Arrays with a single `items` schema
+- Strings, numbers, integers, booleans, enums, and `date-time` strings
+- Nullable versions of these types
+
+For schemas that use `$ref`, `oneOf`, `anyOf`, `allOf`, `not`, `if`/`then`/`else`, `prefixItems`, or `patternProperties`, the variant form shows the JSON editor. Unleash validates payloads against the full schema in both views.
+
+### Payload validation
+
+Unleash validates JSON variant payloads against the flag's payload schema whenever a payload is saved:
+
+- **Strategies**: when you add or update an activation strategy, in the Unleash Admin UI or through the API.
+- **Change requests**: in the strategy form, the same as for any other strategy change, and again when the [change request](/concepts/change-requests) is applied.
+- **Release plans**: when you add a [release plan](/concepts/release-templates) to the flag, and when you add or update a milestone strategy.
+- **Import**: when you [import feature flags](#import-and-export-payload-schemas).
+
+The strategy form validates payloads as you type, for example when a required field is empty, a value has the wrong type, or a string does not match its format. You can save the strategy once every payload matches the schema.
+
+<Frame background="subtle">
+![The strategy form showing a variant payload as a form, with an error that the payload does not match the flag's payload schema because the required property max_tokens is missing](/assets/payload-schema-payload-validation.png)
+</Frame>
+
+When Unleash rejects a change outside the strategy form, for example when you apply a release template or save a strategy through the API, the error names the variant and the reason:
+
+```text
+The json payload of variant "default" does not match the payload schema of feature "llm-settings": data/max_tokens must be integer
+```
+
+### Change a payload schema
+
+To edit a payload schema, open the feature flag, open the actions menu in the **Payload** section, and select **Edit**.
+
+When you change a schema, Unleash checks it against every JSON payload already stored for the flag:
+
+- Variants in the flag's activation strategies, in all environments
+- Variants in pending change requests
+- Variants in milestone strategies of release plans on the flag
+
+The editor runs this check as you type. If stored payloads do not match, it shows the first mismatch below the editor, including the variant name and where the payload is stored, and the number of other payloads that do not match.
+
+While any stored payload does not match the new schema, Unleash rejects the save. This prevents a schema change, such as removing an enum value or adding a required field, from invalidating payloads that applications already receive.
+
+To make a breaking change to a schema:
+
+1. Update the schema so that it accepts both the old and the new structure. For example, add the new field as optional.
+2. Update the variant payloads to the new structure.
+3. Update the schema again to remove the old structure.
+
+### Delete a payload schema
+
+To delete a payload schema, open the actions menu in the **Payload** section of the flag overview, select **Delete**, and confirm with **Delete schema**.
+
+Deleting a schema keeps all stored variant payloads as they are. Unleash stops validating the flag's payloads, and the variant form returns to the plain JSON editor.
+
+### Import and export payload schemas
+
+[Exports](/concepts/import-export) include the payload schema of each exported feature flag. On import, Unleash handles payload schemas as follows:
+
+- For a flag that does not exist in the target project, Unleash imports the payload schema together with the flag.
+- For a flag that already exists in the target project, Unleash keeps the flag's current payload schema. If the imported schema differs, the import validation shows a warning.
+- Unleash validates every imported JSON variant payload against the schema that applies after the import. If a payload does not match, the import stops and the validation lists each mismatch.
 
 ## Environment-level variants
 

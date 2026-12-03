@@ -301,11 +301,11 @@ Generated when you drop all existing tags as part of a configuration import. The
 
 #### `feature-payload-schema-updated`
 
-Generated when you set or change the [payload schema](/concepts/typed-variants) of a feature flag. `data.schema` contains the new schema. `preData.schema` contains the previous schema, or `preData` is null if the flag had no payload schema.
+Generated when you set or change the [payload schema](/concepts/strategy-variants#payload-schemas) of a feature flag. `data.schema` contains the new schema. `preData.schema` contains the previous schema, or `preData` is null if the flag had no payload schema.
 
 #### `feature-payload-schema-deleted`
 
-Generated when you delete the [payload schema](/concepts/typed-variants) of a feature flag. `preData.schema` contains the deleted schema and `data` is null.
+Generated when you delete the [payload schema](/concepts/strategy-variants#payload-schemas) of a feature flag. `preData.schema` contains the deleted schema and `data` is null.
 
 #### `feature-potentially-stale-on`
 
