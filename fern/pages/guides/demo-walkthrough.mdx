@@ -1,7 +1,7 @@
 ---
 title: Demo walkthrough
 description: Follow along in the Unleash demo instance to learn how to create and control feature flags, from simple toggles to targeted rollouts.
-last-updated: October 27, 2026
+last-updated: December 4, 2026
 ---
 
 This walkthrough is designed to follow along in the [Unleash demo instance](https://app.unleash-hosted.com/demo). It takes you from a simple on/off flag to targeted rollouts for specific users and percentages, using pre-configured feature flags in the demo project.
@@ -62,10 +62,10 @@ Feature flags are always evaluated per environment. Enabling a flag in `dev` doe
     Open the feature flag `demoApp.step2`.
   </Step>
   <Step>
-    In the `dev` environment, click **Add strategy > Set up manually > Configure**. In the **Targeting** tab, go to the **Constraints** section and click **Add constraint**.
+    In the `dev` environment, click **Add strategy > Set up manually > Configure**. Under **Target audience**, select **A subset of users**, then click **Add constraint**.
   </Step>
   <Step>
-    Set the context field to `userId`, the operator to **is one of**, then click **+ Add values**. Find your user ID on the demo page (displayed as **userId: xxxxxx**), enter it in the input field, and click **Add**.
+    Set the context field to `userId` and the operator to **is one of**. Find your user ID on the demo page (displayed as **userId: xxxxxx**), enter it in the value field, and click **Add**.
   </Step>
   <Step>
     Click **Save strategy**, then toggle the environment on.
@@ -125,7 +125,7 @@ Gradual rollout relies on [stickiness](/concepts/stickiness#calculation): a conc
     In the `dev` environment, click **Add strategy > Set up manually > Configure**.
   </Step>
   <Step>
-    Go to the **Variants** tab and click **Add variant**. Give the variant a name, set the payload type to `String`, and enter a hex color value as the payload, for example `#6366f1`.
+    In the **Variants** section, click **Add variant**. Give the variant a name, set the payload type to `string`, and enter a hex color value as the payload, for example `#6366f1`.
   </Step>
   <Step>
     Click **Add variant** again, give it a different name, and enter a different hex color, for example `#22c55e`. The weights automatically split to 50/50.

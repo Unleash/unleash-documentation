@@ -6,6 +6,7 @@ keywords: feature, flag, examples, feature flags, unleash
 og:site_name: "Unleash Documentation"
 og:title: "Go feature flag examples"
 max-toc-depth: 3
+last-updated: December 4, 2026
 ---
 
 In our [Go feature flag tutorial](/guides/implement-feature-flags-in-golang), we implemented a simple feature flag that could be turned on and off. This document will walk you through other examples of what can be achieved using feature flags in Go.
@@ -35,7 +36,7 @@ Often, canary deployments are managed at the load balancer level while feature f
 
 ### Configure strategy constraints for canary deployments
 
-Let's update our existing gradual rollout strategy using Go to add [environment-based constraints](/concepts/activation-strategies#constraints):
+Let's update our existing gradual rollout strategy using Go to add a [constraint](/concepts/activation-strategies#constraints) that targets internal users by email domain:
 
 ```go
 payload := map[string]interface{}{
@@ -43,10 +44,10 @@ payload := map[string]interface{}{
     "disabled": false,
     "constraints": []map[string]interface{}{
         {
-            "values":         []string{"production"},
+            "values":         []string{"@unleashdocs.com"},
             "inverted":       false,
-            "operator":       "NOT_IN",
-            "contextName":    "environment",
+            "operator":       "STR_ENDS_WITH",
+            "contextName":    "email",
             "caseInsensitive": false,
         },
     },

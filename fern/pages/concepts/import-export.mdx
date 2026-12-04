@@ -5,7 +5,7 @@ og:title: Import and export - Migrate feature flag configurations between enviro
 description: You can import and export feature flag configurations between environments within an instance or between different Unleash instances. This lets you migrate between self-hosted and cloud-hosted instances.
 keywords: import, export, migration, feature flags, environments
 max-toc-depth: 3
-last-updated: October 30, 2026
+last-updated: December 4, 2026
 ---
 
 <Button small outlined className="version-button" href="/support/availability">v4.22</Button>
@@ -17,6 +17,7 @@ On the project-level, you can import and export:
 - [Feature flags](/concepts/feature-flags)
 - [Feature flag tags](/concepts/feature-flags#tags)
 - [Feature flag dependencies](/concepts/feature-flags#feature-flag-dependencies)
+- [Payload schemas](/concepts/strategy-variants#payload-schemas)
 
 On the environment-level, you can import and export:
 
@@ -142,6 +143,9 @@ Unleash enforces the following validation rules during import:
 
 - **Existing features in other projects:**
   If a feature exists in a different project on the target instance, the import is rejected.
+
+- **Payload schemas:**
+  Imported JSON variant payloads must match the [payload schema](/concepts/strategy-variants#import-and-export-payload-schemas) of their feature flag. Flags that already exist in the target project keep their current payload schema.
 
 - **Archived features:**
   You can't import any features that have already been [archived](/concepts/feature-flags#archive-a-feature-flag) on the target Unleash instance. You must either permanently delete those archived features from the target instance, or revive them.

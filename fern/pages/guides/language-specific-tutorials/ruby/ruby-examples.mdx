@@ -6,6 +6,7 @@ keywords: ruby, feature, flag, feature flags, unleash
 og:site_name: "Unleash Documentation"
 og:title: "Ruby Feature Flag Examples"
 max-toc-depth: 3
+last-updated: December 4, 2026
 ---
 
 In our [Ruby feature flag tutorial](/guides/implement-feature-flags-in-ruby), we implemented a simple feature flag that could be turned on and off. This document will walk you through some common examples of using feature flags in Ruby.
@@ -107,13 +108,13 @@ In Unleash, start from the feature flag view and edit your Gradual Rollout strat
   ![Edit your gradual rollout strategy by selecting the 'edit strategy' button.](/assets/ex-edit-strategy.png)
 </Frame>
 
-This will take you to the gradual rollout form. Next, add a new constraint.
+This opens the strategy form. Under **Target audience**, select **A subset of users**, then click **Add constraint**.
 
 <Frame background="subtle">
   ![Add a constraint to your strategy.](/assets/ex-add-constraint.png)
 </Frame>
 
-Let’s say we are experimenting with releasing the “delete” feature to all environments except production to test it with internal users before releasing it to all users.
+Let’s say we want to release the “delete” feature to internal users first, to test it before releasing it to all users.
 
 <Frame background="subtle">
   ![The new constraint form includes a context field, operator, and values field to customize the conditions under which a user will be exposed to the flag](/assets/ex-constraint-page.png)
@@ -121,17 +122,19 @@ Let’s say we are experimenting with releasing the “delete” feature to all 
 
 We can configure the constraint in the form to match these requirements:
 
--   The context field is set to **environment**
--   The operator is set to **NOT_IN**
--   The value added is **production**
+-   The context field is set to **email**
+-   The operator is set to **STR_ENDS_WITH**
+-   The value added is your company's email domain, such as **@unleashdocs.com**
 
-Once you’ve filled out the proper constraint fields, select ‘Done’ and save the strategy.
+`email` is a [custom context field](/concepts/unleash-context#custom-context-fields). If your Unleash instance does not have it yet, add it before you create the constraint. For the constraint to match, your application must send the user's email address in the Unleash context.
+
+Once you’ve filled out the constraint fields, click **Save strategy**.
 
 <Frame background="subtle">
   ![Once you add a constraint, you can see it listed underneath your strategy in Unleash.](/assets/python-ex-constraint-added.png)
 </Frame>
 
-Your release process is now configured with an environment-dependent strategy constraint. Since we've set the rollout to 100%, the feature will be released to all users that are not in the `production` environment.
+Your release process is now configured with a strategy constraint. The rollout percentage now applies only to users whose email address ends with `@unleashdocs.com`.
 
 Alternatively, you can send an API command to apply the same requirements:
 
@@ -145,10 +148,10 @@ payload = {
   disabled: false,
   constraints: [
     {
-      values: ["production"],
+      values: ["@unleashdocs.com"],
       inverted: false,
-      operator: "NOT_IN",
-      contextName: "environment",
+      operator: "STR_ENDS_WITH",
+      contextName: "email",
       caseInsensitive: false
     }
   ],

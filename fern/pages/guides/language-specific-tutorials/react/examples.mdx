@@ -6,7 +6,7 @@ keywords: react, feature, flag, feature flags, unleash
 og:site_name: "Unleash Documentation"
 og:title: "React Feature Flag Examples"
 max-toc-depth: 3
-last-updated: July 28, 2026
+last-updated: December 4, 2026
 ---
 
 In our [React tutorial](/guides/implement-feature-flags-in-react), we implemented a simple on/off feature flag. In the real world, many feature flag use cases have more nuance than this. This document will walk you through some common examples of using feature flags in React with some of those more advanced use cases in mind.
@@ -101,7 +101,7 @@ In Unleash, start from the feature flag view and edit your Gradual Rollout strat
   ![Configure your gradual rollout strategy with a constraint.](/assets/react-ex-grad-rollout-edit.png)
 </Frame>
 
-This will take you to the gradual rollout form. Click on the ‘Add constraint’ button.
+This opens the strategy form. Under **Target audience**, select **A subset of users**, then click **Add constraint**.
 
 <Frame background="subtle">
   ![You can add a constraint to your flag in the constraints form.](/assets/react-ex-add-constraint-btn.png)
@@ -119,7 +119,7 @@ We can configure the constraint in the form to match these requirements:
 -   The operator is set to **DATE_BEFORE**
 -   The date time is set to any time in the future
 
-Once you’ve filled out the proper constraint fields, click ‘Done’ and save the strategy.
+Once you’ve filled out the constraint fields, click **Save strategy**.
 
 <Frame background="subtle">
   ![Your strategy has a constraint saved to it.](/assets/react-ex-rollout-with-constraint.png)
@@ -169,7 +169,7 @@ We can create several variations of this feature to release to users and gather 
 
 In the context of our [React tutorial](/guides/implement-feature-flags-in-react), we have a notifications badge feature that displays in the top navigation menu. To implement feature flag variants for an A/B Test in React, we will set up a variant in the feature flag and use an announcement icon from Material UI to render a different version.
 
-In Unleash, navigate to the feature flag’s Variants tab and add a variant.
+In Unleash, open the feature flag's activation strategy and, in the **Variants** section, click **Add variant**.
 
 <Frame background="subtle">
   ![We point to the button in Unleash to add a variant, labeled "add variant".](/assets/react-ex-add-variant.png)

@@ -5,6 +5,7 @@ og:title: Events - Track changes across your Unleash instance
 description: Events help you keep track of changes across your Unleash instance. You can explore events in Event Log or using the global Event Timeline.
 keywords: events, event log, event timeline, auditing, debugging, signals
 max-toc-depth: 3
+last-updated: December 4, 2026
 ---
 
 ## Overview
@@ -297,6 +298,14 @@ Generated when you delete existing features as part of an import job. The `data.
 #### `drop-feature-tags`
 
 Generated when you drop all existing tags as part of a configuration import. The `data.name` is `"all-feature-tags"`. See [drop-features](#drop-features) for an example.
+
+#### `feature-payload-schema-updated`
+
+Generated when you set or change the [payload schema](/concepts/strategy-variants#payload-schemas) of a feature flag. `data.schema` contains the new schema. `preData.schema` contains the previous schema, or `preData` is null if the flag had no payload schema.
+
+#### `feature-payload-schema-deleted`
+
+Generated when you delete the [payload schema](/concepts/strategy-variants#payload-schemas) of a feature flag. `preData.schema` contains the deleted schema and `data` is null.
 
 #### `feature-potentially-stale-on`
 

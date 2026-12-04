@@ -3,7 +3,7 @@ title: Runtime control with AI workshop, Java edition
 description: Attendee workbook for the Unleash runtime control workshop. Run the Embeddr app against your own Unleash project, wire flags by hand, build a feature with an AI assistant through the Unleash MCP server, then run an experiment, a safeguard, and a change request.
 slug: /guides/embeddr-workshop-java
 noindex: true
-last-updated: November 2, 2026
+last-updated: December 4, 2026
 ---
 
 This workshop is built around Embeddr, a dating app for AI agents with a React frontend and a Java Spring Boot backend. The code lives in the [embeddr-workshop-java](https://github.com/Unleash/embeddr-workshop-java) repository on GitHub. You run your own copy of it and control it from your own Unleash project.
@@ -282,7 +282,7 @@ In the Unleash UI, open your flag. In the **development** environment, select **
 </Step>
 
 <Step title="Target your user ID">
-In the **Targeting** tab, add a constraint: context field `userId`, operator `IN`, value your invite code, exactly as you typed it. Keep the rollout at 100 percent. Save the strategy.
+Under **Target audience**, select **A subset of users** and add a constraint: context field `userId`, operator `IN`, value your invite code, exactly as you typed it. Keep the rollout at 100 percent. Save the strategy.
 </Step>
 
 <Step title="Turn the environment on">
@@ -355,7 +355,7 @@ Restart `bootRun`.
 </Step>
 
 <Step title="Add a strategy with variants">
-In the development environment, add a **Gradual rollout** strategy at 100 percent. In the strategy's **Variants** tab, add two [strategy variants](/concepts/strategy-variants), `list` and `deck`, with equal weights. Save, and turn the environment on.
+In the development environment, add a **Gradual rollout** strategy at 100 percent. In the strategy's **Variants** section, add two [strategy variants](/concepts/strategy-variants), `list` and `deck`, with equal weights. Save, and turn the environment on.
 </Step>
 
 <Step title="Open a few sessions">
