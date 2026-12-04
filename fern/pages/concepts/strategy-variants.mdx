@@ -52,7 +52,7 @@ A variant can have a payload: data that your application receives together with 
 To validate JSON payloads against a schema and edit them with a form, add a [payload schema](#payload-schemas) to the feature flag.
 
 <Warning>
-Keep secrets out of payloads. Variant payloads are visible to everyone with access to the flag, stored in the event log, and included in exports. Store API keys and credentials in a secrets manager.
+Keep secrets out of payloads. Variant payloads are visible to everyone with access to the flag, stored in the event log, and included in exports. Frontend SDKs also receive payloads in the browser or mobile app, where anyone can read them by inspecting the network traffic. Store API keys and credentials in a secrets manager.
 </Warning>
 
 ## Variant stickiness
