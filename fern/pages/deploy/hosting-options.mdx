@@ -3,7 +3,7 @@ title: Unleash hosting options
 description: "Explore the flexible hosting options for Unleash and Unleash Edge, including cloud-hosted, hybrid, and self-hosted deployments. Compare features, scalability, and support to find the right setup for your team."
 og:title: Unleash hosting options
 og:site_name: Unleash
-last-updated: June 4, 2026
+last-updated: November 30, 2026
 ---
 
 Unleash provides flexible hosting options for Unleash and [Unleash Edge](/unleash-edge), allowing you to meet specific requirements for scaling, privacy, and infrastructure control. This document covers the main hosting models for the Unleash API server and Unleash Edge. Choosing a hosting model is a key architectural decision.
@@ -36,7 +36,7 @@ This fully-managed solution is designed for high availability, featuring the fol
 [Unleash Enterprise Edge](https://www.getunleash.io/unleash-enterprise-edge), our cloud-hosted Edge offering, provides enterprise-grade security, full observability, streaming, and multi-region redundancy. Here are the key aspects of the offering:
 
 - **Multi-AZ deployments:** Edge instances run across at least two AZs within each region.
-- **Multi-region deployment:** Edge is available in multiple global regions. SDKs automatically connect to the nearest available region. Traffic fails over to other regions if one region becomes unavailable.
+- **Multi-region deployment:** Edge is available in multiple global regions. SDKs automatically connect to the nearest available region. Traffic fails over to other regions if one region becomes unavailable. For details, see [Routing and regional failover](/unleash-edge#routing-and-regional-failover).
 - **Resilience:** Edge caches flag configurations locally. SDKs connected to Edge can continue evaluating flags even if the connection to the primary Unleash API server is temporarily lost.
 - **Scalability and performance:** Edge acts as a read-only cache, handling numerous SDK connections. Instead of relying on periodic polling, Edge and the Unleash server use a high-speed streaming protocol to sync flag changes in milliseconds.
 

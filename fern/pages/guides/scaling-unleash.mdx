@@ -5,7 +5,7 @@ keywords: scaling, unleash, enterprise, feature flags, implementation
 og:site_name: "Unleash Documentation"
 og:title: "Scaling Unleash for enterprise workloads"
 max-toc-depth: 3
-last-updated: May 11, 2026
+last-updated: November 30, 2026
 ---
 
 When evaluating Unleash for [enterprise-wide adoption](https://www.getunleash.io/blog/feature-ops-is-the-next-frontier), your primary concerns likely revolve around scalability, performance, and availability. You need assurance that your chosen [feature management system](https://www.getunleash.io/) can handle potentially tens of millions of users and millions of flags across a number of regions, without compromising user experience or introducing system fragility.
@@ -168,7 +168,7 @@ When you require low-latency flag evaluations for a globally distributed user ba
 
 With Unleash Enterprise Edge Cloud, this complexity is handled for you—you simply configure your SDKs with the provided Edge URL. We ensure that:
 - Edge instances run across multiple global regions with at least two AZs within each region.
-- [SDKs](/sdks) automatically connect to the nearest available region. Traffic fails over to other regions if one region becomes unavailable.
+- [SDKs](/sdks) automatically connect to the nearest available region. Traffic fails over to other regions if one region becomes unavailable. For details, see [Routing and regional failover](/unleash-edge#routing-and-regional-failover).
 - Edge nodes are always up to date due to streaming, SDKs connected to Edge can continue evaluating flags even if the connection to the primary Unleash API server is temporarily lost.
 
 ### Lower scale or single-region scenarios

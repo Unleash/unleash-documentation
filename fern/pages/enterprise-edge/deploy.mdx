@@ -5,7 +5,7 @@ keywords: enterprise edge, deploy, self-hosted, docker, kubernetes, helm, persis
 og:site_name: Unleash
 og:title: Deploy Enterprise Edge
 max-toc-depth: 2
-last-updated: November 10, 2026
+last-updated: November 30, 2026
 ---
 
 <Button small outlined className="version-button" href="/support/availability">v7.3</Button> <Button small href="https://www.getunleash.io/plans" className="cta-button">Enterprise</Button>
@@ -131,6 +131,40 @@ docker run -d \
   --cpus=1 \
   unleashorg/unleash-edge-enterprise:latest edge
 ```
+
+#### Use Amazon S3 for persistence
+
+Set `S3_BUCKET_NAME` to the name of an existing bucket, for example `my-edge-snapshots`. Use the bucket name only, not the bucket ARN or an `s3://` URL. Configure only one persistence option: S3, Redis, or a local folder.
+
+Edge finds the AWS region and credentials through the AWS SDK's default configuration. You can provide them in any way the AWS SDK supports:
+
+- Environment variables, such as `AWS_REGION`, `AWS_ACCESS_KEY_ID`, and `AWS_SECRET_ACCESS_KEY`.
+- The shared AWS `config` and `credentials` files.
+- An IAM role attached to the workload, such as an ECS task role or an IAM role for a Kubernetes service account.
+
+For the full list of settings, see [Using environment variables to globally configure AWS SDKs and tools](https://docs.aws.amazon.com/sdkref/latest/guide/environment-variables.html) in the AWS documentation.
+
+The credentials need the `s3:GetObject` and `s3:PutObject` permissions on the bucket. Edge stores its snapshot as JSON objects with the following keys. Each key starts with a forward slash, so use the keys exactly as shown in object-level IAM policies or restore scripts:
+
+- `/unleash-features.json`
+- `/unleash-tokens.json`
+- `/unleash-license-state.json`
+- `/unleash-last-event-ids.json`
+
+```shell
+docker run -d \
+  --name unleash-edge \
+  -p 3063:3063 \
+  -e UPSTREAM_URL=https://your-unleash-instance.com \
+  -e TOKENS=your-client-token \
+  -e S3_BUCKET_NAME=my-edge-snapshots \
+  -e AWS_REGION=eu-north-1 \
+  -e AWS_ACCESS_KEY_ID=<your-access-key-id> \
+  -e AWS_SECRET_ACCESS_KEY=<your-secret-access-key> \
+  unleashorg/unleash-edge-enterprise:latest edge
+```
+
+If your storage endpoint requires path-style addressing, set `S3_FORCE_PATH_STYLE=true`. This option is available in Edge v20.3.0 and later.
 
 ### Kubernetes
 

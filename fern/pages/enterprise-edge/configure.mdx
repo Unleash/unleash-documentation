@@ -5,6 +5,7 @@ keywords: enterprise edge, configure, environment variables, cli, edge mode, off
 og:site_name: Unleash
 og:title: Configure Enterprise Edge
 max-toc-depth: 3
+last-updated: November 30, 2026
 ---
 
 If you are using [Unleash Enterprise Edge hosted](/unleash-edge#enterprise-edge-hosted), these configurations are managed for you automatically. You do not need to set environment variables or manage tokens via CLI.
@@ -146,7 +147,8 @@ These settings apply when running Unleash Edge in Edge mode.
 | Feature | Environment variable | CLI flag | Default | Description |
 | :---- | :---- | :---- | :---- | :---- |
 | **Backup folder** | `BACKUP_FOLDER` | `-b, --backup-folder` | - | Local folder for backups (mutually exclusive with Redis). |
-| **S3 bucket** | `S3_BUCKET_NAME` | `--s3-bucket-name` | - | S3 bucket for snapshots. |
+| **S3 bucket** | `S3_BUCKET_NAME` | `--s3-bucket-name` | - | Name of the S3 bucket for snapshots. Use the bucket name only, not an ARN or `s3://` URL. See [Use Amazon S3 for persistence](/unleash-edge/deploy#use-amazon-s3-for-persistence). |
+| **S3 path style** | `S3_FORCE_PATH_STYLE` | `--s3-force-path-style` | false | Force path-style addressing for S3 requests. Requires `S3_BUCKET_NAME`. |
 | **Redis URL** | `REDIS_URL` | `--redis-url` | - | Redis connection string. |
 | **Redis mode** | `REDIS_MODE` | `--redis-mode` | single | Single or cluster mode. |
 | **Redis host** | `REDIS_HOST` | `--redis-host` | - | Redis hostname (alternative to `REDIS_URL`). |
