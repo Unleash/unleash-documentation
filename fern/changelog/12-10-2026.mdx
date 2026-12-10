@@ -1,31 +1,9 @@
 ---
-description: Review Unleash v8.4.0 release notes, covering a clearer dashboard, the single-page strategy form, payload schemas in beta, a simpler App for Slack installation in beta, protection against requests to private network addresses, a configurable response size limit for external metrics sources, and general availability of the regex and IP address constraint operators.
+description: Review Unleash v8.4.0 release notes, covering protection against requests to private network addresses, a configurable response size limit for external metrics sources, general availability of the regex and IP address constraint operators, a clearer dashboard, the single-page strategy form in beta, payload schemas in beta, and a simpler App for Slack installation in beta.
 tags: ["Unleash"]
 ---
 
 # Unleash v8.4.0
-
-## A clearer dashboard for new and returning users
-
-The dashboard now adapts to where you are with Unleash. Until you create a flag and connect an SDK, it shows a guided first-flag setup with links to help resources. If you join an existing instance, a banner explains your access level and points you to the intro tour and documentation. On [Unleash Cloud](/support/availability#plans), you can also [import your existing projects and flags from Unleash Open Source](/guides/migrate-from-open-source).
-
-When you return to ongoing work, the recent feature flags list shows the flags you recently created, changed, or favorited, ordered by your latest change, with each flag's lifecycle stage, status, and project. Projects appear as the same cards used on the projects page, and the event timeline is collapsed by default so your projects and flags come first.
-
-## Single-page strategy form
-
-The strategy form now shows all settings on a single page instead of splitting them across the General, Targeting, and Variants tabs. You set the target audience, rollout percentage, variants, and strategy status in one view. For gradual rollout strategies, the **In plain text** panel at the bottom of the form summarizes who the strategy targets with the current settings, so you can check a strategy before you save it. See [Add an activation strategy](/concepts/activation-strategies#add-an-activation-strategy).
-
-## Payload schemas in beta
-
-You can now attach a [payload schema](/concepts/strategy-variants#payload-schemas) to a feature flag. A payload schema is a [JSON Schema](https://json-schema.org/) document that describes the fields, types, and allowed values of the flag's JSON variant payloads.
-
-Unleash [validates every JSON variant payload](/concepts/strategy-variants#payload-validation) against the schema before saving, and [checks every schema change](/concepts/strategy-variants#change-a-payload-schema) against the payloads already stored for the flag. In the Unleash Admin UI, you [edit payloads in a form](/concepts/strategy-variants#edit-variant-payloads-with-a-form) generated from the schema. Because Unleash enforces the schema when a payload is saved, payload schemas work with all SDK versions.
-
-Payload schemas are available in beta on Enterprise plans.
-
-## Simpler App for Slack installation in beta
-
-You can now install the [App for Slack integration](/integrate/slack-app#installation) without copying an access token by hand. Click **Install & connect** on the integration page, confirm your Unleash instance address, and approve the app in Slack. Slack then redirects you back to Unleash, which saves the integration with its access token and opens it for editing. The new installation flow is available in beta.
 
 ## Block requests to private network addresses
 
@@ -40,3 +18,21 @@ Unleash limits each response it reads from an [external metrics source](/concept
 ## Regex and IP address constraint operators are generally available
 
 The [regex operator](/concepts/activation-strategies#regex-operator) and the [IP address operator](/concepts/activation-strategies#ip-address-operator), introduced in beta in v8.3, are now generally available. See [SDK compatibility](/sdks#strategy-constraints) for the minimum version per SDK.
+
+## A clearer dashboard for new and returning users
+
+The dashboard now adapts to where you are with Unleash. New users get a guided first-flag setup, and users who join an existing instance see their access level and links to help resources. For returning users, the recent feature flags list now shows the flags you recently created, changed, or favorited, ordered by your latest change.
+
+## Single-page strategy form in beta
+
+A new strategy form shows all settings on a single page instead of splitting them across the **General**, **Targeting**, and **Variants** tabs. You set the target audience, rollout percentage, variants, and strategy status in one view. For gradual rollout strategies, the **In plain text** panel at the bottom of the form summarizes who the strategy targets with the current settings, so you can check a strategy before you save it. The single-page form is available in beta. See [Add an activation strategy](/concepts/activation-strategies#add-an-activation-strategy).
+
+## Payload schemas in beta
+
+You can now attach a [payload schema](/concepts/strategy-variants#payload-schemas) to a feature flag. A payload schema is a [JSON Schema](https://json-schema.org/) document that describes the fields, types, and allowed values of the flag's JSON variant payloads.
+
+Unleash [validates every JSON variant payload](/concepts/strategy-variants#payload-validation) against the schema before saving, and [checks every schema change](/concepts/strategy-variants#change-a-payload-schema) against the payloads already stored for the flag. In the Unleash Admin UI, you [edit payloads in a form](/concepts/strategy-variants#edit-variant-payloads-with-a-form) generated from the schema. Because Unleash enforces the schema when a payload is saved, payload schemas work with all SDK versions.
+
+## Simpler App for Slack installation in beta
+
+You can now install the [App for Slack integration](/integrate/slack-app#installation) without copying an access token by hand. Click **Install & connect** on the integration page, confirm your Unleash instance address, and approve the app in Slack. Slack then redirects you back to Unleash, which saves the integration with its access token and opens it for editing. The new installation flow is available in beta.

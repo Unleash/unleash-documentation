@@ -5,7 +5,7 @@ og:title: Activation strategies - Control feature flag targeting and rollouts
 description: Activation strategies determine who should get a feature. They allow you to enable and disable features for certain users without having to redeploy your application.
 keywords: activation strategies, gradual rollout, constraints, targeting, feature flags
 max-toc-depth: 3
-last-updated: December 9, 2026
+last-updated: December 10, 2026
 ---
 
 ## Overview
@@ -199,6 +199,13 @@ However, every value that you add to your feature flag constraints, increases th
 
 ## Add an activation strategy
 
+The steps depend on which strategy form your Unleash instance shows. From Unleash 8.4, a single-page strategy form is available in beta. Otherwise, the strategy form is split into three tabs.
+
+<Tabs>
+<Tab title="Single-page form">
+
+<span data-badge-type="availability" title="Beta" class="fern-docs-badge large blue subtle rounded-full">Beta</span>
+
 To add an activation strategy with a constraint to a feature flag, do the following:
 
 1. Open the Unleash Admin UI and go to the feature flag you'd like to add a strategy to.
@@ -225,15 +232,25 @@ For gradual rollout strategies, the **In plain text** panel at the bottom of the
 ![The strategy form with an email constraint under Target audience, a rollout percentage of 50%, two variants, and the In plain text panel summarizing the strategy](/assets/strategy-form-single-page.png)
 </Frame>
 
-<Accordion title="Using Unleash 8.3 or earlier?">
-Before Unleash 8.4, the strategy form is split into three tabs instead of a single page:
+</Tab>
+<Tab title="Tabbed form">
+
+To add an activation strategy to a feature flag, do the following:
+
+1. Open the Unleash Admin UI and go to the feature flag you'd like to add a strategy to.
+2. Select the environment you want to configure and click **Add strategy**.
+3. Under **Set up manually**, click **Configure**.
+4. Complete the tabs you need.
+5. Click **Save strategy**.
+
+The strategy form is split into three tabs:
 
 - **General**: Set the rollout percentage, stickiness, and `groupId`, and the strategy status.
 - **Targeting**: Add segments under **Segments** and constraints under **Constraints**. To add constraint values, click **Add values**, enter the values, and click **Done**.
 - **Variants**: Click **Add variant** to add strategy variants. Toggle **Custom percentage** to give a variant a fixed weight.
 
-The steps are otherwise the same: click **Add strategy**, then under **Set up manually**, click **Configure**, complete the tabs you need, and click **Save strategy**.
-</Accordion>
+</Tab>
+</Tabs>
 
 <Frame background="subtle">
 ![The Add strategy dialog with the options Use project default, Set up manually, and Start from a template](/assets/add-strategy-dialog.png)
