@@ -10,6 +10,9 @@ metadata:
 
 title: Unleash Docs
 
+announcement:
+  message: "Live webinar: After the outages: driving the risk of change toward zero | December 15, 11 AM ET (5 PM CET) ➩ <a href=\"https://www.getunleash.io/webinar_after-the-outages\" target=\"_blank\"><b>Register here</b></a>"
+
 layout:
   searchbar-placement: header
   page-width: full
