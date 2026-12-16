@@ -169,16 +169,13 @@ When you connect a client with browser login, Unleash records that the token it 
 
 To see your MCP tokens, go to **Profile > View profile settings > Personal API tokens**. The **Type** column shows **MCP** for tokens created by browser login and **Personal** for tokens you created yourself. An MCP token is named after the client that signed in, such as `Claude Code (unleash)`. To disconnect a client before its token expires, delete the token.
 
-To see the changes an agent made, go to **Admin settings > Event log**. An event created with an MCP token shows a **via MCP** badge next to the user in the **Changed by** field. To show only these events, add the **Changed via** filter and select **MCP**.
+To see the changes an agent made, go to **Admin settings > Event log**. An event created with an MCP token shows a **via MCP** badge next to the user in the **Changed by** field. To show only these events, add the **Changed via** filter and select **MCP**. See [Authentication method](/concepts/events#authentication-method).
 
 Unleash records this information from the time the feature is active on your instance. Tokens and events from before that have no recorded type, so the **Type** column is empty for those tokens and those events show no badge.
 
+<Note>
 If you connect with a [personal access token](/concepts/api-tokens-and-client-keys#personal-access-tokens) or a service account token instead of browser login, the token keeps its own type and the events show no **via MCP** badge. This includes the [local MCP server](#run-the-mcp-server-locally).
-
-The same information is available in the Admin API:
-
-- The [get personal access tokens](/api/get-pats) endpoint returns a `type` for each token: `mcp` or `personal`. The value is `null` for tokens with no recorded type.
-- The [search events](/api/search-events) endpoint returns an `authMethod` for each event. To return only the events created with an MCP token, set the `authMethod` query parameter to `IS:mcp`. See [Authentication method](/concepts/events#authentication-method).
+</Note>
 
 ### Feedback from the remote server
 
