@@ -1,5 +1,5 @@
 ---
-description: Review Unleash v8.4.0 release notes, covering protection against requests to private network addresses, a configurable response size limit for external metrics sources, general availability of the regex and IP address constraint operators, a clearer dashboard, the single-page strategy form in beta, payload schemas in beta, and a simpler App for Slack installation in beta.
+description: Review Unleash v8.4.0 release notes, covering protection against requests to private network addresses, a configurable response size limit for external metrics sources, general availability of the regex and IP address constraint operators, a clearer dashboard, the single-page strategy form in beta, payload schemas in beta, a simpler App for Slack installation in beta, and MCP token and change identification in beta.
 tags: ["Unleash"]
 ---
 
@@ -36,3 +36,7 @@ Unleash [validates every JSON variant payload](/concepts/strategy-variants#paylo
 ## Simpler App for Slack installation in beta
 
 You can now install the [App for Slack integration](/integrate/slack-app#installation) without copying an access token by hand. Click **Install & connect** on the integration page, confirm your Unleash instance address, and approve the app in Slack. Slack then redirects you back to Unleash, which saves the integration with its access token and opens it for editing. The new installation flow is available in beta.
+
+## Identify MCP tokens and changes in beta
+
+Unleash now records which tokens and changes come from the [remote MCP server](/integrate/mcp#remote-mcp-server). On the **Personal API tokens** page, a new **Type** column marks the tokens created by signing in from an MCP client, so you can see which of your tokens an agent holds. In the event log, a change made with one of these tokens shows a **via MCP** badge next to the user, and the new **Changed via** filter shows only these events. The Admin API returns the same information: a `type` for each personal access token and an `authMethod` for each event. See [Identify MCP tokens and changes](/integrate/mcp#identify-mcp-tokens-and-changes).

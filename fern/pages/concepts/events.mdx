@@ -5,7 +5,7 @@ og:title: Events - Track changes across your Unleash instance
 description: Events help you keep track of changes across your Unleash instance. You can explore events in Event Log or using the global Event Timeline.
 keywords: events, event log, event timeline, auditing, debugging, signals
 max-toc-depth: 3
-last-updated: December 4, 2026
+last-updated: December 15, 2026
 ---
 
 ## Overview
@@ -38,6 +38,7 @@ Each [event type](#event-types) contains different data, but all events follow t
 | `featureName`      | string | Name of the feature flag associated with the event.               |
 | `project`          | string | Name of the project involved in the event.                        |
 | `environment`      | string | Environment related to the event (e.g., `development`).           |
+| `authMethod`       | string | How the change was authenticated: `personal`, `service-account`, or `mcp`. See [Authentication method](#authentication-method). |
 | `label`            | string | Brief description of the event.                                   |
 | `summary`          | string | Markdown formatted summary of the event.                          |
 
@@ -51,6 +52,22 @@ See the [feature-created event type](#feature-created) for an example event.
 <Button small outlined className="version-button" href="/support/availability">v6.9</Button> <Button small href="https://www.getunleash.io/plans" className="cta-button">Enterprise</Button>
 
 The IP address in events shows the IP address of the user who performed the action.
+
+### Authentication method
+
+<Button small outlined className="version-button" href="https://github.com/Unleash/unleash/releases/tag/v8.4.0">v8.4</Button>
+
+<span data-badge-type="availability" title="Beta" class="fern-docs-badge large blue subtle rounded-full">Beta</span>
+
+Events record how the change was authenticated when it was made with a token that belongs to a user or service account. The `authMethod` field has one of the following values:
+
+- `personal`: a [personal access token](/concepts/api-tokens-and-client-keys#personal-access-tokens)
+- `service-account`: a [service account token](/concepts/service-accounts)
+- `mcp`: a token created by signing in to the [remote MCP server](/integrate/mcp#identify-mcp-tokens-and-changes)
+
+In the Event Log, an event with the `mcp` authentication method shows a **via MCP** badge next to the user in the **Changed by** field. To show only these events, add the **Changed via** filter and select **MCP**. With the [search events](/api/search-events) endpoint, set the `authMethod` query parameter, for example `authMethod=IS:mcp`.
+
+Events with no recorded authentication method, such as changes made in the Unleash Admin UI or events created before the feature was active on your instance, have no `authMethod` field and show no badge.
 
 ## Event Timeline
 
