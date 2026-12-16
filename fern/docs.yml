@@ -11,7 +11,7 @@ metadata:
 title: Unleash Docs
 
 announcement:
-  message: "The State of FeatureOps survey: help set the first benchmark for feature flags and runtime control | Open until January 31, 2027 ➩ <a href=\"https://survey.featureops.io/?channel=community&utm_source=community&utm_campaign=state-of-featureops-2027\" target=\"_blank\"><b>Take the survey</b></a>"
+  message: "The State of FeatureOps survey: help set the first benchmark for feature flags and runtime control | Open until January 31, 2027 ➩ <a href=\"https://survey.featureops.io/?channel=website-banner&utm_source=website-banner&utm_campaign=state-of-featureops-2027\" target=\"_blank\"><b>Take the survey</b></a>"
 
 layout:
   searchbar-placement: header
