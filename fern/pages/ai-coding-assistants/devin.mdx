@@ -135,18 +135,21 @@ The [Unleash plugin](https://github.com/Unleash/unleash-claude-skills) bundles t
 
 1. In the Devin web app, go to **Customize > Plugins** and find **Unleash** in the **Marketplace** list.
 2. Install the plugin for yourself or, if you have permission, for your organization.
-3. Go to **Customize > MCPs**, open the plugin's `unleash` server, and click **Connect**.
-4. Enter your instance URL, without `/api`, as `UNLEASH_BASE_URL` and your token as `UNLEASH_PAT`. For an organization-wide installation, use a [service account token](#give-devin-its-own-identity).
+3. Click **Set up** on the plugin, which shows **Setup required** until its `unleash` server has credentials. You can also open the plugin's `unleash` server in **Customize > MCPs**.
+4. Enter your token as `UNLEASH_PAT` under **Secrets** and your instance URL, without `/api`, as `UNLEASH_BASE_URL` under **Environment variables**. For an organization-wide installation, use a [service account token](#give-devin-its-own-identity).
+5. Start a new session and ask: "List my Unleash projects".
 
 </Tab>
 </Tabs>
 
 ### Set tool approvals
 
-Devin Cloud sorts the Unleash tools into three groups and shows each tool by its title.
+For the remote MCP server, Devin Cloud sorts the Unleash tools into three groups and shows each tool by its title.
 Every group starts as **Always allow**, so out of the box Devin can release flags and flip kill switches without asking anyone.
 
 In **Customize > MCPs**, open the Unleash server and set the **Destructive tools** group to **Needs approval**. You can also change a single tool, or select **Blocked** to hide it from Devin.
+
+Devin Cloud lists tools in these settings only for HTTP and SSE servers. The local MCP server and the Unleash plugin run over STDIO, so for those, limit what Devin can change with the token's role and with [change requests](/concepts/change-requests).
 
 | Devin group | Recommended setting  |
 |-------------|----------------------|
@@ -357,7 +360,7 @@ Devin and Unleash each control a different part of the risk. Devin controls whic
 
 On the Devin side:
 
-- **Tool approvals**: Set each Unleash tool or group to **Always allow**, **Needs approval**, or **Blocked**. Enterprise admins can also limit individual tools to specific organizations. See [Set tool approvals](#set-tool-approvals).
+- **Tool approvals**: For the remote MCP server, set each Unleash tool or group to **Always allow**, **Needs approval**, or **Blocked**. Enterprise admins can also limit individual tools to specific organizations. See [Set tool approvals](#set-tool-approvals).
 - **Security profiles**: Restrict the MCP servers and network destinations that sessions can use, and make the restriction mandatory for an enterprise, organization, or automation. See [Devin security profiles](https://docs.devin.ai/product-guides/security-profiles).
 - **Admin-configured MCP servers**: Turn on **Only allow connecting admin-configured MCPs** so that members can't connect their own remote MCP servers.
 - **Devin CLI and Devin Desktop**: Set an MCP server allowlist and permission rules for your team. See [Devin CLI team settings](https://docs.devin.ai/cli/enterprise/team-settings).
@@ -405,7 +408,7 @@ Devin has two copies of the server. In Devin Cloud, check whether both the remot
 </Accordion>
 
 <Accordion title="Devin calls tools such as detect_flag or evaluate_change">
-These tools were removed in version 0.6 of the Unleash MCP server. Skills or rules written for version 0.5 still reference them, including older copies of the Unleash plugin. Update the plugin, or remove the outdated skills. See [Migrate from version 0.5](/integrate/mcp#migrate-from-version-05).
+These tools were removed in version 0.6 of the Unleash MCP server. Skills or rules written for version 0.5 still reference them, including older copies of the Unleash plugin. Remove the outdated skills, or install the current version of the plugin. In Devin Cloud, remove the Unleash plugin in **Customize > Plugins** and install it again from the **Marketplace** list. See [Migrate from version 0.5](/integrate/mcp#migrate-from-version-05).
 </Accordion>
 
 <Accordion title="A change didn't take effect">
