@@ -11,7 +11,7 @@ metadata:
 title: Unleash Docs
 
 announcement:
-  message: "Live webinar: After the outages: driving the risk of change toward zero | December 15, 11 AM ET (5 PM CET) ➩ <a href=\"https://www.getunleash.io/webinar_after-the-outages\" target=\"_blank\"><b>Register here</b></a>"
+  message: "The State of FeatureOps survey: help set the first benchmark for feature flags and runtime control | Open until January 31, 2027 ➩ <a href=\"https://survey.featureops.io/?channel=website-banner&utm_source=website-banner&utm_campaign=state-of-featureops-2027\" target=\"_blank\"><b>Take the survey</b></a>"
 
 layout:
   searchbar-placement: header
@@ -316,6 +316,8 @@ navigation:
                 path: pages/ai-coding-assistants/codex.mdx
               - page: Google Gemini and Antigravity
                 path: pages/ai-coding-assistants/gemini-antigravity.mdx
+              - page: Devin
+                path: pages/ai-coding-assistants/devin.mdx
 
           - page: Developer Toolbar
             path: pages/integrate/toolbar.mdx
