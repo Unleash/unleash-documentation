@@ -168,17 +168,17 @@ Unleash enforces the following validation rules during import:
 
 ### Required permissions
 
-To run an import you always need the **Update feature flags** [permission](/concepts/rbac#project-level-permissions). Depending on what your import changes, you may also need:
+To run an import you always need the **Update feature flags** [permission](/concepts/rbac#project-level-permissions). Every export includes flag status, so you also need the **Enable/disable flags** [permission](/concepts/rbac#environment-level-permissions) in the target environment. Depending on what your import changes, you may also need:
 
 - Create feature flags
-- Update tag types
+- Create tag types
 - Create context fields
 - Create activation strategies
 - Delete activation strategies
 - Update variants
 - Update feature dependency
 
-If [change requests](/concepts/change-requests) are enabled, permissions for activation strategies or variants are not required.
+If [change requests](/concepts/change-requests) are enabled for the target environment, you don't need the permissions for activation strategies, variants, flag status, or dependencies.
 
 ## Import on startup
 
