@@ -67,6 +67,8 @@ Events record how the change was authenticated when it was made with a token tha
 
 In the Event Log, an event with the `mcp` authentication method shows a **via MCP** badge next to the user in the **Changed by** field. To show only these events, add the **Changed via** filter and select **MCP**. With the [search events](/api/search-events) endpoint, set the `authMethod` query parameter, for example `authMethod=IS:mcp`.
 
+To see the `authMethod` value of an event in the Event Log, turn on **Full events**.
+
 Events with no recorded authentication method, such as changes made in the Unleash Admin UI or events created before the feature was active on your instance, have no `authMethod` field and show no badge.
 
 ## Event Timeline

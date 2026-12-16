@@ -167,7 +167,7 @@ Assign the service account only the [role](/concepts/rbac) your MCP client needs
 
 When you connect a client with browser login, Unleash records that the token it issues is an MCP token, and that each change made with the token came through MCP. This lets you see which of your tokens an agent holds, and which changes an agent made on your behalf.
 
-To see your MCP tokens, go to **Profile > View profile settings > Personal API tokens**. The **Type** column shows **MCP** for tokens created by browser login and **Personal** for tokens you created yourself. An MCP token is named after the client that signed in, such as `Codex`. To disconnect a client before its token expires, delete the token.
+To see your MCP tokens, go to **Profile > View profile settings > Personal API tokens**. The **Type** column shows **MCP** for tokens created by browser login and **Personal** for tokens you created yourself. An MCP token is named after the client that signed in, such as `Claude Code (unleash)`. To disconnect a client before its token expires, delete the token.
 
 To see the changes an agent made, go to **Admin settings > Event log**. An event created with an MCP token shows a **via MCP** badge next to the user in the **Changed by** field. To show only these events, add the **Changed via** filter and select **MCP**.
 
