@@ -160,6 +160,24 @@ Assign the service account only the [role](/concepts/rbac) your MCP client needs
 </Tab>
 </Tabs>
 
+### Identify MCP tokens and changes
+
+<Button small outlined className="version-button" href="https://github.com/Unleash/unleash/releases/tag/v8.4.0">v8.4</Button>
+
+<span data-badge-type="availability" title="Beta" class="fern-docs-badge large blue subtle rounded-full">Beta</span>
+
+When you connect a client with browser login, Unleash records that the token it issues is an MCP token, and that each change made with the token came through MCP. This lets you see which of your tokens come from a browser login, and which changes an agent made with those tokens.
+
+To see your MCP tokens, go to **Profile > View profile settings > Personal API tokens**. The **Type** column shows **MCP** for tokens created by browser login and **Personal** for tokens you created yourself. An MCP token is named after the client that signed in, such as `Claude Code (unleash)`. To disconnect a client before its token expires, delete the token.
+
+To see the changes an agent made, go to **Admin settings > Event log**. An event created with an MCP token shows a **via MCP** badge next to the user in the **Changed by** field. To show only these events, add the **Changed via** filter and select **MCP**. See [Authentication method](/concepts/events#authentication-method).
+
+Unleash records this information from the time the feature is active on your instance. Tokens and events from before that have no recorded type, so the **Type** column is empty for those tokens and those events show no badge.
+
+<Note>
+If you connect with a [personal access token](/concepts/api-tokens-and-client-keys#personal-access-tokens) or a service account token instead of browser login, the token keeps its own type and the events show no **via MCP** badge. This includes the [local MCP server](#run-the-mcp-server-locally).
+</Note>
+
 ### Feedback from the remote server
 
 <Button small outlined className="version-button" href="https://github.com/Unleash/unleash/releases/tag/v8.3.0">v8.3</Button>
