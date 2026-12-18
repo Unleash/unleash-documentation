@@ -1,11 +1,11 @@
 ---
 title: Node.js SDK
-description: Integrate feature flags in your Node.js applications using the Unleash Node.js SDK
+description: Set up the Unleash Node.js SDK to evaluate feature flags with context, variants, custom strategies, events, and bootstrap.
 og:site_name: Unleash
 og:title: Node.js SDK
 keywords: Node.js SDK, feature flags, backend, javascript, unleash
 max-toc-depth: 3
-last-updated: April 8, 2026
+last-updated: December 18, 2026
 ---
 
 <Markdown src="/snippets/sdks/backend-intro.mdx" language="Node.js" />
@@ -29,6 +29,11 @@ npm install unleash-client
 yarn add unleash-client
 ```
 </Tab>
+<Tab title="pnpm">
+```bash
+pnpm add unleash-client
+```
+</Tab>
 </Tabs>
 
 ## Initialization
@@ -49,9 +54,11 @@ const unleash = initialize({
 
 The `initialize` function configures a **global** Unleash instance. If a global instance already exists with the same configuration, `initialize` returns it. If the configuration differs, it throws an error. Call `destroy` to remove the global instance before reinitializing with a different configuration.
 
+The package also exports `isEnabled`, `getVariant`, `flushMetrics`, `destroy`, and `destroyWithFlush` as functions that act on the global instance, so you can import them anywhere in your application without passing the client around.
+
 ### Construct the client directly
 
-You can construct a client instance yourself instead of using the global `initialize` function. When using the constructor, attach an error listener to surface errors, since they are not logged automatically.
+You can construct a client instance yourself instead of using the global `initialize` function. Use the constructor when you need a client that is independent of the global instance, for example in [unit tests](#unit-testing).
 
 ```js
 import { Unleash } from 'unleash-client';
@@ -61,8 +68,6 @@ const unleash = new Unleash({
   appName: 'my-node-name',
   customHeaders: { Authorization: '<your-backend-token>' },
 });
-
-unleash.on('error', console.error);
 ```
 
 ### Configure an HTTP proxy
@@ -80,16 +85,21 @@ export NO_PROXY=localhost,127.0.0.1,.internal
 
 Until the SDK has synchronized with Unleash, all flags evaluate to `false` and variants resolve to the [disabled variant](/concepts/feature-flag-variants#the-disabled-variant), unless you have a [bootstrapped configuration](#bootstrap).
 
-Listen for the `synchronized` event to know when the SDK has fresh data from the Unleash API:
+The SDK emits two readiness events:
+
+- `ready`: the SDK has flag data to evaluate. The data can come from the local backup, the bootstrap, or the Unleash API.
+- `synchronized`: the SDK has received flag data from the Unleash API or from a bootstrap.
+
+Listen for the `synchronized` event before you evaluate flags:
 
 ```js
 unleash.on('synchronized', () => {
-  // the SDK has synchronized with the server
+  // the SDK has received flag data
   // and is ready to serve
 });
 ```
 
-Alternatively, use the `startUnleash` function to `await` synchronization:
+Alternatively, use the `startUnleash` function to `await` synchronization. If you configure a bootstrap, `startUnleash` resolves as soon as the bootstrap loads, and the SDK fetches the latest data from the Unleash API in the background.
 
 ```js
 import { startUnleash } from 'unleash-client';
@@ -100,7 +110,7 @@ const unleash = await startUnleash({
   customHeaders: { Authorization: '<your-backend-token>' },
 });
 
-// The SDK has a fresh state from the Unleash API
+// The SDK has received flag data
 const isEnabled = unleash.isEnabled('my-feature');
 ```
 
@@ -133,7 +143,7 @@ Pass these options to `initialize`, `startUnleash`, or the `Unleash` constructor
 </ParamField>
 
 <ParamField path="refreshInterval" type="number" default="15000">
-  How often (in milliseconds) the SDK polls for updated flag configuration.
+  How often (in milliseconds) the SDK polls for updated flag configuration. Set to `0` to turn off fetching from the Unleash API.
 </ParamField>
 
 <ParamField path="metricsInterval" type="number" default="60000">
@@ -141,11 +151,11 @@ Pass these options to `initialize`, `startUnleash`, or the `Unleash` constructor
 </ParamField>
 
 <ParamField path="metricsJitter" type="number" default="0">
-  Maximum jitter (in milliseconds) added to the metrics interval.
+  Maximum jitter (in milliseconds) applied to the metrics interval. The SDK adds or subtracts a random value up to this amount on each send.
 </ParamField>
 
 <ParamField path="disableMetrics" type="boolean" default="false">
-  Disables client registration and metrics posting when set to `true`.
+  Disables client registration and metrics posting when set to `true`. This includes [impact metrics](#impact-metrics).
 </ParamField>
 
 <ParamField path="strategies" type="Strategy[]">
@@ -189,7 +199,7 @@ Pass these options to `initialize`, `startUnleash`, or the `Unleash` constructor
 </ParamField>
 
 <ParamField path="httpOptions" type="HttpOptions">
-  Custom HTTP options such as `rejectUnauthorized` and a custom `agent` function. Use caution as these may affect application security.
+  Custom HTTP options such as `rejectUnauthorized` and a custom `agent` function. Use caution as these may affect application security. A custom `agent` replaces the SDK's default agent, including its [HTTP proxy](#configure-an-http-proxy) handling.
 </ParamField>
 
 <ParamField path="disableAutoStart" type="boolean" default="false">
@@ -201,7 +211,15 @@ Pass these options to `initialize`, `startUnleash`, or the `Unleash` constructor
 </ParamField>
 
 <ParamField path="experimentalMode" type="Mode" default="{ type: 'polling', format: 'full' }">
-  Experimental. Controls how the SDK receives flag updates. Set `{ type: 'polling', format: 'delta' }` to fetch only changes instead of the full configuration, or `{ type: 'streaming' }` to receive updates over server-sent events. Streaming requires a server that supports it, such as [Unleash Edge](/unleash-edge/configure#synchronization-and-polling) with streaming enabled. If the streaming connection degrades, the SDK falls back to polling and reconnects automatically.
+  Experimental. Controls how the SDK receives flag updates. Set `{ type: 'polling', format: 'delta' }` to fetch only changes instead of the full configuration, or `{ type: 'streaming' }` to receive updates over server-sent events. Streaming requires a server that supports it, such as [Unleash Edge](/unleash-edge/configure#synchronization-and-polling) with streaming enabled. If the streaming connection degrades, the SDK falls back to polling. It returns to streaming when the server signals that streaming is available again. To switch modes at runtime, call `unleash.setExperimentalMode('polling')` or `unleash.setExperimentalMode('streaming')`.
+</ParamField>
+
+<ParamField path="sdkFlavor" type="string">
+  Name of the library that wraps the SDK, such as an OpenFeature provider. Included in registration and metrics. Set this only if you build an integration on top of the SDK.
+</ParamField>
+
+<ParamField path="sdkFlavorVersion" type="string">
+  Version of the library that wraps the SDK. Used together with `sdkFlavor`.
 </ParamField>
 
 ## Check flags
@@ -224,11 +242,17 @@ if (enabled) {
 unleash.isEnabled(name, context?, fallback?);
 ```
 
-| Parameter | Type | Description |
-|---|---|---|
-| `name` | `string` | The feature flag name. |
-| `context` | `Context` | Optional [Unleash context](#unleash-context) for this evaluation. |
-| `fallback` | `boolean` or `(name, context) => boolean` | Value or function used when the flag cannot be resolved. Defaults to `false`. |
+<ParamField path="name" type="string" required={true}>
+  The feature flag name.
+</ParamField>
+
+<ParamField path="context" type="Context">
+  The [Unleash context](#unleash-context) for this evaluation.
+</ParamField>
+
+<ParamField path="fallback" type="boolean | (name, context) => boolean" default="false">
+  Value or function used when the SDK cannot resolve the flag.
+</ParamField>
 
 The fallback applies when the SDK cannot resolve the flag, for example, before initial synchronization or when the flag does not exist. Pass a boolean for a static default, or a function for per-call logic:
 
@@ -258,11 +282,17 @@ if (variant.name === 'blue') {
 unleash.getVariant(name, context?, fallbackVariant?);
 ```
 
-| Parameter | Type | Description |
-|---|---|---|
-| `name` | `string` | The feature flag name. |
-| `context` | `Context` | Optional [Unleash context](#unleash-context) for this evaluation. |
-| `fallbackVariant` | `Variant` | Variant returned when no variant can be resolved. Defaults to the SDK's [disabled variant](/concepts/feature-flag-variants#the-disabled-variant). |
+<ParamField path="name" type="string" required={true}>
+  The feature flag name.
+</ParamField>
+
+<ParamField path="context" type="Context">
+  The [Unleash context](#unleash-context) for this evaluation.
+</ParamField>
+
+<ParamField path="fallbackVariant" type="Variant">
+  Variant returned when the SDK cannot resolve a variant. Defaults to the [disabled variant](/concepts/feature-flag-variants#the-disabled-variant).
+</ParamField>
 
 The SDK can return two forms of the disabled variant:
 
@@ -307,7 +337,12 @@ const enabled = unleash.isEnabled('my-feature', unleashContext);
 const variant = unleash.getVariant('checkout-experiment', unleashContext);
 ```
 
-For stable gradual rollout and stickiness, include at least `userId` or `sessionId`.
+The context supports the following fields:
+
+- `userId`, `sessionId`, and `remoteAddress`: identify the user or request. For stable gradual rollout and stickiness, include at least `userId` or `sessionId`.
+- `currentTime`: a `Date` used by date constraints. Defaults to the time of evaluation.
+- `properties`: an object of custom context fields.
+- `appName` and `environment`: the SDK sets these on every evaluation from the `appName` and `environment` [configuration options](#configuration-options). Values you pass in the context take precedence.
 
 ## Stop the client
 
@@ -334,7 +369,9 @@ class ActiveForUserWithEmailStrategy extends Strategy {
   }
 
   isEnabled(parameters, context) {
-    return parameters.emails.indexOf(context.email) !== -1;
+    // strategy parameters arrive as strings
+    const emails = parameters.emails.split(',').map((email) => email.trim());
+    return emails.includes(context.email);
   }
 }
 
@@ -388,6 +425,8 @@ unleash.once('changed', () => {
 unleash.on('count', (name, enabled) => console.log(`isEnabled(${name})`));
 ```
 
+Until you attach an `error` listener, the SDK logs errors with `console.error`. Attach your own listener to send errors to your logger instead.
+
 ### Impression data
 
 <Markdown src="/snippets/sdks/impression-data-intro.mdx" />
@@ -401,11 +440,11 @@ unleash.on('impression', (event) => {
 
 ## Impact metrics
 
-<span data-badge-type="availability" title="Beta" class="fern-docs-badge large blue subtle rounded-full">Beta</span>
-
 <Markdown src="/snippets/sdks/impact-metrics.mdx" />
 
-The SDK automatically attaches `appName` and `environment` labels to all impact metrics.
+<Markdown src="/snippets/sdks/impact-metrics-hosting.mdx" />
+
+The SDK automatically attaches `appName` and `environment` labels to all impact metrics. The SDK reads the `environment` label from the backend token in `customHeaders` when the token includes the environment name (`<project>:<environment>.<secret>`). Otherwise, it uses the `environment` configuration option.
 
 Initialize the SDK and publish impact metrics:
 
@@ -415,7 +454,6 @@ import { initialize } from 'unleash-client';
 const unleash = initialize({
   url: 'https://<your-unleash-instance>/api/',
   appName: 'my-node-name',
-  environment: 'production',
   customHeaders: { Authorization: '<your-backend-token>' },
 });
 
@@ -434,8 +472,15 @@ unleash.impactMetrics.updateGauge('active_users', 42);
 unleash.impactMetrics.defineHistogram(
   'request_time_ms',
   'Request processing time in milliseconds',
+  [10, 50, 100, 250, 500, 1000],
 );
 unleash.impactMetrics.observeHistogram('request_time_ms', 125);
+```
+
+Define each metric before you record values for it. The SDK ignores values for metrics that are not defined and emits a `warn` event on `unleash.impactMetrics`:
+
+```js
+unleash.impactMetrics.on('warn', console.warn);
 ```
 
 ### Metric types
@@ -443,7 +488,7 @@ unleash.impactMetrics.observeHistogram('request_time_ms', 125);
 <Tabs>
 <Tab title="Counter">
 
-Use counters for cumulative values that only increase, such as the total number of requests or errors.
+Use counters for cumulative values that only increase, such as the total number of requests or errors. `incrementCounter` adds `1` by default. Pass a positive number as the second argument to add a different amount.
 
 ```js
 unleash.impactMetrics.defineCounter(
@@ -451,6 +496,7 @@ unleash.impactMetrics.defineCounter(
   'Total number of HTTP requests processed',
 );
 unleash.impactMetrics.incrementCounter('request_count');
+unleash.impactMetrics.incrementCounter('request_count', 5);
 ```
 
 </Tab>
@@ -469,7 +515,7 @@ unleash.impactMetrics.updateGauge('active_users', 42);
 </Tab>
 <Tab title="Histogram">
 
-Histograms measure distributions such as latency and payload size. `defineHistogram` accepts an optional third argument with custom bucket boundaries.
+Histograms measure distributions such as latency and payload size. `defineHistogram` accepts an optional third argument with custom bucket boundaries. The default buckets suit durations in seconds: `0.005`, `0.01`, `0.025`, `0.05`, `0.1`, `0.25`, `0.5`, `1`, `2.5`, `5`, and `10`.
 
 ```js
 unleash.impactMetrics.defineHistogram(
@@ -487,7 +533,11 @@ Impact metrics are batched and sent on the same interval as standard SDK metrics
 
 ## Bootstrap
 
-You can bootstrap the SDK with flag configuration to evaluate flags without waiting for the Unleash API. Provide the bootstrap as inline `data`, a `url` to fetch from, or a `filePath` to load.
+You can bootstrap the SDK with flag configuration to evaluate flags without waiting for the Unleash API. Provide the bootstrap as inline `data`, a `url` to fetch from, or a `filePath` to load. If you set more than one, the SDK uses `data` first, then `url`, then `filePath`.
+
+Inline `data` takes an array of feature flag definitions. To include segments, add a `segments` array next to `data`. The URL and file sources must return the same JSON as the `/api/client/features` endpoint: an object with `version`, `features`, and optionally `segments`.
+
+The SDK uses the bootstrap until it receives flag data from the Unleash API. If the bootstrap fails to load, the SDK emits a `warn` event and continues to start.
 
 <Tabs>
 <Tab title="Inline data">
@@ -550,13 +600,15 @@ const unleash = initialize({
 
 ## Local caching and offline behavior
 
-By default, the SDK writes a backup of the flag configuration to a file on disk each time it receives an update from the Unleash API. On startup, the SDK loads cached state first, then fetches fresh data.
+By default, the SDK writes a backup of the flag configuration to a file on disk each time it receives an update from the Unleash API. The file is named `unleash-backup-<appName>.json` and is stored in the `backupPath` directory. On startup, the SDK loads the backup first, then fetches fresh data.
 
 If Unleash is temporarily unreachable:
 
-- The SDK continues serving cached or bootstrapped values.
-- Polling continues on `refreshInterval`.
-- Flag evaluations return `false` when no data exists.
+- The SDK continues serving values from the backup or the bootstrap.
+- The SDK keeps polling and backs off after each failed request. It adds one `refreshInterval` to the wait for every consecutive failure, up to 10 failures, and shortens the wait again as requests succeed.
+- When the SDK has no flag data, `isEnabled` returns the fallback value, which defaults to `false`, and `getVariant` returns the fallback variant.
+
+If the Unleash API responds with `401` or `403`, the SDK emits an `error` event and stops polling. Fix the API token and restart your application.
 
 ### Custom storage providers
 
@@ -602,7 +654,7 @@ const unleash = initialize({
 
 ## Flag definitions
 
-Sometimes you might be interested in the raw feature flag definitions.
+To inspect the flag configuration the SDK has loaded, such as strategies, constraints, and variants, read the raw feature flag definitions.
 
 ```js
 import {
@@ -654,7 +706,7 @@ unleash.isEnabled('typo-flag'); // Compile error
 
 ## Unit testing
 
-For unit tests, construct a scoped `Unleash` instance with bootstrapped flag data, disabled metrics, and in-memory storage. This gives deterministic flag state without depending on a real Unleash instance.
+For unit tests, construct a scoped `Unleash` instance with bootstrapped flag data, in-memory storage, and both fetching and metrics turned off. This gives deterministic flag state and the client makes no network requests.
 
 Use the `Unleash` constructor instead of `initialize` so each test gets its own client rather than sharing the global singleton.
 
@@ -662,11 +714,11 @@ Use the `Unleash` constructor instead of `initialize` so each test gets its own 
 import { Unleash, InMemStorageProvider } from 'unleash-client';
 
 function createTestClient() {
-  const unleash = new Unleash({
+  return new Unleash({
     appName: 'test-app',
     url: 'http://unleash.test/api/',
     disableMetrics: true,
-    refreshInterval: 24 * 60 * 60 * 1000,
+    refreshInterval: 0,
     storageProvider: new InMemStorageProvider(),
     bootstrap: {
       data: [
@@ -678,9 +730,6 @@ function createTestClient() {
       ],
     },
   });
-
-  unleash.on('error', () => {}); // suppress network errors during tests
-  return unleash;
 }
 
 test('my-feature is enabled', async () => {
@@ -693,7 +742,7 @@ test('my-feature is enabled', async () => {
 });
 ```
 
-Mock HTTP requests with [nock](https://github.com/nock/nock) to fully isolate tests from the network.
+Call `destroy` at the end of each test to stop the client and release its resources.
 
 ## Migrating to v6
 
@@ -712,7 +761,8 @@ If `startUnleash` hangs or the `synchronized` event never fires:
 - Verify `url` points to your Unleash API base URL (for example, `https://<your-instance>/api/`).
 - Verify `customHeaders` includes a valid backend API token in `Authorization`.
 - Confirm network connectivity from your service to the Unleash instance.
-- Listen for `error` events to inspect failures: `unleash.on('error', console.error)`.
+- Listen for `error` and `warn` events to inspect failures. The SDK retries a failed request before it emits an `error` event, so the first error can take several seconds to appear.
+- If the Unleash API responds with `401` or `403`, the SDK stops polling. Fix the API token and restart your application.
 
 </Accordion>
 <Accordion title="All flags evaluate to false">
@@ -723,6 +773,16 @@ If `isEnabled` always returns `false`:
 - Confirm the flag is enabled in the target environment.
 - Verify your [Unleash context](/concepts/unleash-context) fields match your rollout strategy and constraints.
 - Verify the SDK completed initial sync (`synchronized` event fired or `startUnleash` resolved).
+
+</Accordion>
+<Accordion title="Impact metrics do not appear in Unleash">
+
+If the metrics you record are missing:
+
+- Define each metric with `defineCounter`, `defineGauge`, or `defineHistogram` before you record values.
+- Listen for warnings on the impact metrics API: `unleash.impactMetrics.on('warn', console.warn)`.
+- Confirm that `disableMetrics` is `false`. Impact metrics are sent with standard SDK metrics.
+- Confirm that your Unleash instance supports recording impact metrics with the SDK. See the note in [Impact metrics](#impact-metrics).
 
 </Accordion>
 </AccordionGroup>
