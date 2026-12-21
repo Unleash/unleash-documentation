@@ -2,10 +2,11 @@
 title: Using Unleash through Terraform
 og:site_name: Unleash Documentation
 og:title: Using Unleash through Terraform
-description: Set up and configure your Unleash instance using infrastructure as code.
+description: "Manage Unleash with Terraform: automate projects, environments, API tokens, users, roles, SSO, and context fields."
 keywords: terraform, infrastructure as code, iac, api tokens, environments, projects, service accounts, sso configuration
 max-toc-depth: 3
 slug: integrate/terraform
+last-updated: October 26, 2026
 ---
 
 <Button small outlined className="version-button" href="/support/availability">v5.6</Button>
@@ -22,7 +23,7 @@ For more examples of specific resources and data sources, visit the [Terraform r
 ## Manage Terraform access
 
 The permissions of the API token you use with Terraform and your Unleash [plan](https://www.getunleash.io/pricing) determine which objects Terraform can manage:
-- For [Open Source](https://www.getunleash.io/pricing) and [Pro](/support/availability#plans), use [personal access tokens](/concepts/api-tokens-and-client-keys#personal-access-tokens).
+- For [Open Source](https://www.getunleash.io/pricing), use [personal access tokens](/concepts/api-tokens-and-client-keys#personal-access-tokens).
 - For [Enterprise](https://www.getunleash.io/pricing), use [service accounts](/concepts/service-accounts). For larger teams, we recommend multiple service accounts with different permissions and separate Terraform repositories for each team under their respective projects.
 
 ## Resources
@@ -42,6 +43,10 @@ resource "unleash_api_token" "backend_token" {
   environment = "development"
 }
 ```
+
+To manage an API token with Terraform, create it with the `unleash_api_token` resource. Tokens you create in the Admin UI or through the API stay outside Terraform state and can't be imported.
+
+Terraform keeps the complete token in its state, including for [secure tokens](/concepts/api-tokens-and-client-keys#how-unleash-stores-tokens). Protect your Terraform state and its backups as you would any other secret.
 
 ### Environments
 

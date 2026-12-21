@@ -5,7 +5,10 @@ og:title: Release Management Overview - Unleash Documentation
 description: Release management helps you standardize, automate and safeguard your feature rollouts with release templates, impact metrics, automated progressions and safeguards.
 keywords: release management, release templates, impact metrics, safeguards, automated rollouts, feature flags, milestones
 max-toc-depth: 3
+last-updated: November 26, 2026
 ---
+
+<Button small href="https://www.getunleash.io/plans" className="cta-button">Enterprise</Button>
 
 Release management in Unleash helps you standardize, automate and safeguard your feature rollouts. Instead of manually controlling each stage of a release, you can define a reusable, structured rollout process that progresses automatically while monitoring application health to prevent issues from affecting users.
 
@@ -39,7 +42,7 @@ The following concepts work together to enable release management:
 | [Release plan](/concepts/release-templates#release-plan) | An instance of a release template applied to a feature flag | Created from release templates |
 | [Impact metric](/concepts/impact-metrics) | Application-level time-series data | Used by safeguards |
 | [Automated release progression](/concepts/impact-metrics#automate-release-progression) | Time-based milestone advancement | Configured per milestone |
-| [Safeguard](/concepts/impact-metrics#configure-safeguards) | Metric-based condition that pauses releases | Uses impact metrics |
+| [Safeguard](/concepts/impact-metrics#configure-safeguards) | Metric-based condition that disables an environment or pauses release plan automation | Uses impact metrics |
 
 ## How release management works
 
@@ -56,7 +59,7 @@ The following concepts work together to enable release management:
   ![Illustration showing a release template is made up of milestones](/assets/anatomy-of-unleash-release-template.png)
 </Frame>
 
-Each milestone contains at least one [activation strategy](/concepts/activation-strategies) that determines for whom the feature flag is enabled. You define the template once and apply it to multiple feature flags, ensuring consistency across your releases.
+Each milestone contains at least one [activation strategy](/concepts/activation-strategies) that determines for whom the feature flag is enabled. You define the template once and apply it to multiple feature flags, ensuring consistency across your releases. You can define release templates globally, making them available in all projects, or at the [project level](/concepts/release-templates#create-a-project-level-release-template), making them available only within a single project.
 
 <Frame background="subtle">
   ![Illustration showing a release template can be applied to a feature flag](/assets/anatomy-of-unleash-release-template-apply.png)
@@ -69,9 +72,6 @@ When you apply a release template to a feature flag in a specific environment, U
 </Frame>
 
 ### Automated progressions
-
-<span data-badge-type="availability" title="Beta" class="fern-docs-badge large blue subtle rounded-full">Beta</span>
-
 
 Automated progressions eliminate manual [milestone](/concepts/release-templates#milestone) transitions. You configure time intervals for each milestone, and Unleash automatically advances to the next stage when the interval elapses.
 
@@ -86,9 +86,7 @@ Automated progressions reduce the operational overhead of managing releases, esp
 
 ### Impact metrics and safeguards
 
-<span data-badge-type="availability" title="Beta" class="fern-docs-badge large blue subtle rounded-full">Beta</span>
-
-[Impact metrics](/concepts/impact-metrics) connect application data to your release process. You define metrics in your application code using the Unleash SDK, such as error counts, request latency, or memory usage.
+[Impact metrics](/concepts/impact-metrics) connect application data to your release process. You define metrics such as error counts, request latency, or memory usage in your application code using the Unleash SDK, or [directly in the Admin UI](/concepts/impact-metrics#create-a-metric-from-the-ui).
 Unleash stores and visualizes these metrics, allowing you to monitor feature health directly in the Admin UI.
 
 <Frame background="subtle">
@@ -101,11 +99,14 @@ Impact metrics support three types:
 - **Gauges**: Fluctuating values like memory usage or active connections.
 - **Histograms**: Value distributions like request duration (with percentiles).
 
-Safeguards use impact metrics to protect your release. You define thresholds for your metrics, and Unleash pauses the automated progression when a metric exceeds the threshold.
+Safeguards use impact metrics to protect your release. You attach a safeguard to a flag's environment, set a threshold on a metric, and choose what should happen when the threshold is crossed:
 
-For example, you might configure a safeguard to pause the rollout if error counts exceed 10 in a 15-minute window.
+- **Disable environment**: Turns the flag off in that environment in Unleash. Connected SDKs and the Frontend API pick up the change on their next refresh interval.
+- **Pause release plan automation**: Stops automatic milestone progression. The current milestone keeps serving traffic while you investigate.
 
-When a safeguard triggers, the current milestone continues to run, but no further progressions occur. You can investigate the issue, deploy a fix, and manually resume the release when ready.
+For example, you might configure a safeguard to pause the rollout if error counts exceed 10 in a 15-minute window, or to disable the environment entirely if latency spikes past a critical level.
+
+See [Configure safeguards](/concepts/impact-metrics#configure-safeguards) for setup details.
 
 ## Why use release management
 

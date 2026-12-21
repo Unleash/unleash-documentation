@@ -8,13 +8,17 @@ instances:
 metadata:
   canonical-host: docs.getunleash.io
 
-title: Unleash Documentation
+title: Unleash Docs
+
+announcement:
+  message: "The State of FeatureOps survey: help set the first benchmark for feature flags and runtime control | Open until January 31, 2027 ➩ <a href=\"https://survey.featureops.io/?channel=website-banner&utm_source=website-banner&utm_campaign=state-of-featureops-2027\" target=\"_blank\"><b>Take the survey</b></a>"
 
 layout:
   searchbar-placement: header
   page-width: full
   tabs-placement: header
   content-width: 55rem
+  mobile-toc: true
 
 theme:
   sidebar: minimal
@@ -51,9 +55,9 @@ tabs:
     slug: unleash-edge
   guides:
     display-name: Guides    
-  academy:
-    display-name: Academy
-    slug: unleash-academy
+  learning-lab:
+    display-name: Learning Lab
+    slug: learning-lab
   release-notes:
     display-name: Release notes
     changelog: ./changelog
@@ -124,7 +128,6 @@ navigation:
               - page: Release templates
                 path: pages/concepts/release-templates.mdx
               - page: Impact metrics
-                availability: beta
                 path: pages/concepts/impact-metrics.mdx
 
           - section: Identity and access
@@ -242,9 +245,6 @@ navigation:
                 path: pages/single-sign-on/how-to-add-sso-saml-keycloak.mdx
               - page: Azure SAML
                 path: pages/single-sign-on/how-to-add-sso-azure-saml.mdx
-              - page: Google Auth
-                path: pages/single-sign-on/how-to-add-sso-google.mdx
-                hidden: true
               - page: Keycloak group syncing
                 path: pages/single-sign-on/how-to-setup-sso-keycloak-group-sync.mdx
               - page: Group SSO sync
@@ -278,30 +278,46 @@ navigation:
                     path: pages/integrate/jira-cloud-plugin-usage.mdx
                     slug: integrate/jira-cloud-plugin-usage
 
+              - page: n8n
+                path: pages/integrate/n8n.mdx
+                slug: integrate/n8n
+              - page: ServiceNow
+                availability: beta
+                path: pages/integrate/servicenow.mdx
+                slug: integrate/servicenow
               - page: Slack
                 path: pages/integrate/slack-app.mdx
                 slug: integrate/slack
-              - page: Microsoft Teams
-                path: pages/integrate/teams.mdx
-                slug: integrate/teams
+              - page: Microsoft Teams workflow
+                path: pages/integrate/teams-workflow.mdx
+                slug: integrate/teams-workflow
               - page: Terraform
                 path: pages/integrate/terraform.mdx
               - page: Webhook
                 path: pages/integrate/webhook.mdx
                 slug: integrate/webhook
 
-              - section: AI coding assistants
-                skip-slug: true
-                contents:
-                  - page: MCP server
-                    availability: beta
-                    path: pages/ai-coding-assistants/mcp.mdx
-                  - page: GitHub Copilot
-                    path: pages/ai-coding-assistants/github-copilot.mdx
-                  - page: Claude Code
-                    path: pages/ai-coding-assistants/claude-code.mdx
-                  - page: Kiro
-                    path: pages/ai-coding-assistants/kiro.mdx
+          - section: AI coding assistants
+            skip-slug: true
+            contents:
+              - page: MCP server
+                path: pages/ai-coding-assistants/mcp.mdx
+              - page: GitHub Copilot
+                path: pages/ai-coding-assistants/github-copilot.mdx
+              - page: Claude Code
+                path: pages/ai-coding-assistants/claude-code.mdx
+              - page: Kiro
+                path: pages/ai-coding-assistants/kiro.mdx
+              - page: Cursor
+                path: pages/ai-coding-assistants/cursor.mdx
+              - page: OpenCode
+                path: pages/ai-coding-assistants/opencode.mdx
+              - page: OpenAI Codex
+                path: pages/ai-coding-assistants/codex.mdx
+              - page: Google Gemini and Antigravity
+                path: pages/ai-coding-assistants/gemini-antigravity.mdx
+              - page: Devin
+                path: pages/ai-coding-assistants/devin.mdx
 
           - page: Developer Toolbar
             path: pages/integrate/toolbar.mdx
@@ -329,6 +345,18 @@ navigation:
               - page: ISO27001
                 path: pages/privacy-and-compliance/iso27001.mdx
                 slug: iso27001
+              - page: DORA
+                path: pages/privacy-and-compliance/dora.mdx
+                slug: dora
+              - page: EU AI Act
+                path: pages/privacy-and-compliance/eu-ai-act.mdx
+                slug: eu-ai-act
+              - page: OCC
+                path: pages/privacy-and-compliance/occ.mdx
+                slug: occ
+              - page: NIST
+                path: pages/privacy-and-compliance/nist.mdx
+                slug: nist
 
       - section: Support and community
         skip-slug: true
@@ -343,7 +371,9 @@ navigation:
           - page: Compare Unleash OSS and Unleash Enterprise
             slug: support/oss-comparison
             path: pages/support/oss-comparison.mdx
-
+          - page: Plans and billing
+            slug: support/billing
+            path: pages/support/billing.mdx
           - page: Contribute to Unleash
             slug: contributing
             path: pages/contribute.mdx
@@ -357,6 +387,8 @@ navigation:
         api-name: client-api
         skip-slug: true
         layout:
+          - page: Client API overview
+            path: pages/apis/client-api-overview.mdx
           - section: "Feature flags"
             skip-slug: true
             contents:
@@ -377,6 +409,8 @@ navigation:
         api-name: frontend-api
         skip-slug: true
         layout:
+          - page: Frontend API overview
+            path: pages/apis/frontend-api-overview.mdx
           - section: "Feature flags"
             skip-slug: true
             contents:
@@ -391,11 +425,42 @@ navigation:
             contents:
               - endpoint: POST /api/frontend/client/register
 
+      - api: Unleash Edge API
+        api-name: edge-api
+        skip-slug: true
+        layout:
+          - page: Unleash Edge API overview
+            path: pages/apis/edge-api-overview.mdx
+          - section: "Client API"
+            skip-slug: true
+            contents:
+              - endpoint: GET /api/client/features
+                slug: edge-get-features
+              - endpoint: POST /api/client/features
+              - endpoint: GET /api/client/features/{feature_name}
+                slug: edge-get-feature
+              - endpoint: POST /api/client/metrics
+              - endpoint: POST /api/client/metrics/bulk
+              - endpoint: POST /api/client/register
+          - section: "Frontend API"
+            skip-slug: true
+            contents:
+              - endpoint: GET /api/frontend
+              - endpoint: POST /api/frontend
+              - endpoint: GET /api/frontend/all
+              - endpoint: POST /api/frontend/all
+              - endpoint: GET /api/frontend/features/{feature_name}
+              - endpoint: POST /api/frontend/features/{feature_name}
+              - endpoint: POST /api/frontend/client/metrics
+              - endpoint: POST /api/frontend/client/register
+
       - api: Admin API
         api-name: admin-api
         skip-slug: true
         display-errors: true
         layout:
+          - page: Admin API overview
+            path: pages/apis/admin-api-overview.mdx
           - section: "Addons"
             referenced-packages:
               - Addons
@@ -648,11 +713,6 @@ navigation:
               - Unknown Flags
             contents: []
             skip-slug: true
-          - section: "Unstable"
-            referenced-packages:
-              - Unstable
-            contents: []
-            skip-slug: true
           - section: "Users"
             referenced-packages:
               - Users
@@ -713,6 +773,38 @@ navigation:
           - page: Vue
             path: pages/sdks/frontend/vue.mdx
 
+      - section: OpenFeature providers
+        path: pages/sdks/openfeature/overview.mdx
+        skip-slug: true
+        contents:
+          - page: Node.js
+            path: pages/sdks/openfeature/node.mdx
+          - page: PHP
+            availability: beta
+            path: pages/sdks/openfeature/php.mdx
+          - page: Python
+            availability: beta
+            path: pages/sdks/openfeature/python.mdx
+          - page: Ruby
+            availability: beta
+            path: pages/sdks/openfeature/ruby.mdx
+          - page: Rust
+            availability: beta
+            path: pages/sdks/openfeature/rust.mdx
+          - page: Swift
+            path: pages/sdks/openfeature/swift.mdx
+          - page: Android
+            availability: beta
+            path: pages/sdks/openfeature/android.mdx
+          - link: Go (community)
+            href: https://github.com/open-feature/go-sdk-contrib/tree/main/providers/unleash
+          - link: Java (community)
+            href: https://github.com/open-feature/java-sdk-contrib/tree/main/providers/unleash
+          - link: .NET (community)
+            href: https://github.com/open-feature/dotnet-sdk-contrib/tree/main/src/OpenFeature.Providers.Unleash
+          - link: JavaScript (community)
+            href: https://github.com/open-feature/js-sdk-contrib/tree/main/libs/providers/unleash-web
+
       - section: Community SDKs
         collapsed: true
         contents:
@@ -732,8 +824,6 @@ navigation:
             href: https://gitlab.com/afontaine/unleash_ex
           - link: Haskell
             href: https://github.com/finn-no/unleash-client-haskell
-          - link: Kotlin
-            href: https://github.com/silvercar/unleash-client-kotlin
           - link: NestJS
             href: https://github.com/pmb0/nestjs-unleash
           - link: PHP (Minds)
@@ -758,6 +848,10 @@ navigation:
           - page: Configure Enterprise Edge
             path: pages/enterprise-edge/configure.mdx
             slug: configure
+          - page: Configure streaming
+            availability: beta
+            path: pages/enterprise-edge/configure-streaming.mdx
+            slug: configure-streaming
           - page: Migrate from Unleash Proxy
             path: pages/enterprise-edge/migrate-from-proxy.mdx
             slug: migrate-from-proxy
@@ -779,12 +873,22 @@ navigation:
           - page: Using feature flags at scale
             path: pages/guides/best-practices-using-feature-flags-at-scale.mdx
             slug: best-practices-using-feature-flags-at-scale
-          - page: Migrating from homegrown feature management solutions
-            path: pages/guides/feature-flag-migration-best-practices.mdx
-            slug: feature-flag-migration-best-practices
+          - page: Feature flags for migrations and modernization
+            path: pages/guides/feature-flags-for-migrations.mdx
+            slug: feature-flags-for-migrations
           - page: Managing large constraints
             path: pages/guides/managing-constraints.mdx
             slug: managing-constraints
+
+      - section: Migration guides
+        skip-slug: true
+        contents:
+          - page: Migrating to Unleash
+            path: pages/guides/feature-flag-migration-best-practices.mdx
+            slug: feature-flag-migration-best-practices
+          - page: Migrating from Open Source to Enterprise
+            path: pages/guides/migrate-from-open-source.mdx
+            slug: migrate-from-open-source
 
       - section: Development and release workflows
         skip-slug: true
@@ -932,19 +1036,31 @@ navigation:
               - page: Advanced Ruby on Rails examples
                 path: pages/guides/language-specific-tutorials/rails/rails-examples.mdx
 
-  - tab: academy
+      - section: Workshops
+        skip-slug: true
+        hidden: true
+        contents:
+          - page: Runtime control with AI, Java edition
+            path: pages/guides/embeddr-workshop-java.mdx
+            hidden: true
+
+  - tab: learning-lab
     layout:
-      - page: Unleash Academy
-        path: pages/academy/academy.mdx
+      - page: Unleash Learning Lab
+        path: pages/learning-lab/learning-lab.mdx
         slug: introduction
-      - page: Foundational
-        path: pages/academy/foundational.mdx
-      - page: Advanced for Developers
-        path: pages/academy/advanced-for-devs.mdx
-        slug: advanced-for-devs
-      - page: Managing Unleash for DevOps/Admins
-        path: pages/academy/managing-unleash-for-devops.mdx
-        slug: managing-unleash-for-devops
+      - page: Understand
+        path: pages/learning-lab/understand.mdx
+        slug: understand
+      - page: Build
+        path: pages/learning-lab/build.mdx
+        slug: build
+      - page: Scale
+        path: pages/learning-lab/scale.mdx
+        slug: scale
+      - page: Champion
+        path: pages/learning-lab/champion.mdx
+        slug: champion
 
   - tab: release-notes
 
@@ -971,8 +1087,8 @@ navbar-links:
       
 colors:
   accent-primary:
-    dark: "#817afe"
-    light: "#817afe"
+    dark: "#a39dfe"
+    light: "#7770fe"
   background:
     dark: "#1A1924"
     light: "#EAEAED"
@@ -990,7 +1106,16 @@ footer: ./components/CustomFooter.tsx
 css:
   - styles.css
 
+check:
+  rules:
+    missing-redirects: warn
+
 redirects:
+  # --- Academy to Learning Lab ---
+  - source: "/unleash-academy"
+    destination: "/learning-lab/introduction"
+  - source: "/unleash-academy/:slug*"
+    destination: "/learning-lab/introduction"
   # --- Helm charts ---
   - source: "/helm-charts/index.yaml"
     destination: "https://raw.githubusercontent.com/Unleash/helm-charts/gh-pages/index.yaml"
@@ -1007,14 +1132,24 @@ redirects:
     destination: "/concepts/api-tokens-and-client-keys"
   - source: "/how-to/how-to-add-sso-google"
     destination: "/concepts/sso"
+  - source: "/how-to/how-to-setup-sso-keycloak-group-sync"
+    destination: "/single-sign-on/how-to-setup-sso-keycloak-group-sync"
+  - source: "/how-to/how-to-clone-environments"
+    destination: "/concepts/environments"
+  - source: "/how-to/how-to-add-sso-:slug"
+    destination: "/single-sign-on/how-to-add-sso-:slug"
   - source: "/how-to/:slug*"
     destination: "/guides/:slug*"
+  - source: "/reference/sdks"
+    destination: "/sdks"
   - source: "/reference/sdks/:slug*"
     destination: "/sdks/:slug*"
-  - source: "/reference/api/unleash/:slug*"
-    destination: "/api/:slug*"
+  - source: "/reference/api/unleash/events"
+    destination: "/concepts/events"
   - source: "/reference/api/unleash"
     destination: "/api"
+  - source: "/reference/api/unleash/:slug*"
+    destination: "/api/:slug*"
   - source: "/reference/api"
     destination: "/api"
   - source: "/reference/feature-toggles"
@@ -1031,12 +1166,28 @@ redirects:
     destination: "/integrate/jira-cloud-plugin-usage"
   - source: "/reference/integrations/:slug*"
     destination: "/integrate/:slug*"
+  - source: "/reference/unleash-edge/concepts"
+    destination: "/unleash-edge"
+  - source: "/reference/unleash-edge"
+    destination: "/unleash-edge"
+  - source: "/reference/dependent-features"
+    destination: "/concepts/feature-flags"
+  - source: "/reference/unleash-proxy"
+    destination: "/unleash-edge/migrate-from-proxy"
+  - source: "/reference/strategy-constraints"
+    destination: "/concepts/activation-strategies"
+  - source: "/reference/release-plans"
+    destination: "/concepts/release-templates"
   - source: "/reference/:slug*"
     destination: "/concepts/:slug*"
   - source: "/topics/feature-flags/best-practices-using-feature-flags-at-scale"
     destination: "/guides/best-practices-using-feature-flags-at-scale"
   - source: "/topics/feature-flags/feature-flag-best-practices"
     destination: "/guides/feature-flag-best-practices"
+  - source: "/topics/the-anatomy-of-unleash"
+    destination: "/concepts"
+  - source: "/topics/a-b-testing"
+    destination: "/guides/a-b-testing"
   - source: "/what-is-a-feature-flag"
     destination: "/get-started/what-is-a-feature-flag"
   - source: "/docs/toggle_variants"
@@ -1051,24 +1202,26 @@ redirects:
     destination: "/concepts/api-tokens-and-client-keys"
   - source: "/integrate/slack"
     destination: "/integrate/slack-app"
+  - source: "/integrate/teams"
+    destination: "/integrate/teams-workflow"
   - source: "/integrate/jira-server-plugin-usage"
     destination: "/integrate/jira-cloud-plugin-usage"
-  - source: "/single-sign-on/how-to-add-sso-google"
-    destination: "/concepts/sso"
   - source: "/integrations/:slug*"
     destination: "/integrate/:slug*"
   - source: "/using-unleash/deploy/:slug*"
     destination: "/deploy/:slug*"
   - source: "/using-unleash/compliance/:slug*"
     destination: "/privacy-and-compliance/:slug*"
+  - source: "/feature-flag-tutorials/use-cases/gradual-rollouts"
+    destination: "/guides/gradual-rollout"
+  - source: "/feature-flag-tutorials/use-cases/user-management-access-controls-auditing"
+    destination: "/guides/user-management-access-controls"
   - source: "/feature-flag-tutorials/use-cases/:slug*"
     destination: "/guides/:slug*"
   - source: "/feature-flag-tutorials/:lang/examples"
     destination: "/guides/feature-flag-examples-:lang"
   - source: "/feature-flag-tutorials/:lang"
     destination: "/guides/implement-feature-flags-in-:lang"
-  - source: "/how-to/how-to-add-sso-:slug"
-    destination: "/single-sign-on/how-to-add-sso-:slug"
   - source: "/client-sdk"
     destination: "/sdks"
   - source: "/sdks/android_proxy_sdk"
@@ -1085,5 +1238,51 @@ redirects:
     destination: "/get-started/quickstart"
   - source: "/deploy"
     destination: "/deploy/getting-started"
-settings:
-  hide-404-page: true
+  - source: "/quickstart"
+    destination: "/get-started/quickstart"
+  - source: "/understanding-unleash/unleash-overview"
+    destination: "/get-started/unleash-overview"
+  # --- Legacy /addons ---
+  - source: "/addons/slack"
+    destination: "/integrate/slack-app"
+  - source: "/addons/:slug*"
+    destination: "/integrate/:slug*"
+  - source: "/addons"
+    destination: "/integrate"
+  # --- API ---
+  - source: "/api-overview"
+    destination: "/api"
+  - source: "/api/events"
+    destination: "/concepts/events"
+  # --- Availability ---
+  - source: "/availability"
+    destination: "/support/availability"
+  # --- Concepts (stale slugs) ---
+  - source: "/concepts/api-tokens"
+    destination: "/concepts/api-tokens-and-client-keys"
+  - source: "/concepts/notifications"
+    destination: "/api/get-notifications"
+  - source: "/concepts/public-signup-tokens"
+    destination: "/concepts/public-signup"
+  - source: "/concepts/terraform"
+    destination: "/integrate/terraform"
+  # --- Contributing (bare; /:slug variant exists above) ---
+  - source: "/contributing"
+    destination: "/contribute"
+  # --- Deploy ---
+  - source: "/deploy/migration_guide"
+    destination: "/deploy/upgrading-unleash"
+  # --- Feature flag tutorials ---
+  - source: "/feature-flag-tutorials/flutter/a-b-testing"
+    destination: "/guides/implement-ab-test-in-flutter"
+  # --- Guides ---
+  - source: "/guides/how-to-set-up-group-sso-sync"
+    destination: "/single-sign-on/how-to-set-up-group-sso-sync"
+  # --- SDKs (legacy proxy SDKs) ---
+  - source: "/sdks/android-proxy"
+    destination: "/sdks/android"
+  - source: "/sdks/ios-proxy"
+    destination: "/sdks/ios"
+  # --- Topics ---
+  - source: "/topics/data-collection"
+    destination: "/privacy-and-compliance/data-privacy"

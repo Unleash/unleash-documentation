@@ -1,11 +1,12 @@
 ---
 title: How to Implement Feature Flags in Go
 slug: /guides/implement-feature-flags-in-golang
-description: How to use Unleash feature flags with Go.
+description: "Implement feature flags in Go with Unleash: run locally, create a flag, add the Go SDK, and toggle REST or GraphQL APIs."
 keywords: implement, feature, flags, feature flags, unleash
 og:site_name: "Unleash Documentation"
 og:title: "How to Implement Feature Flags in Go"
 max-toc-depth: 3
+last-updated: October 26, 2026
 ---
 
 Hello! In this tutorial we'll show you how to add feature flags to your Go app, using [Unleash](https://www.getunleash.io/) and the official [Unleash Go SDK](/sdks/go). With Unleash, an open-source feature flag service, you can add feature flags to your application to release new features faster.
@@ -100,6 +101,7 @@ Next, let's make sure our setup is working. Make a call to the REST API to retri
 ```go
 package main
 
+import (
     "encoding/json"
     "fmt"
     "io"
@@ -144,6 +146,7 @@ Let's create a static feature flag, for now, just to test that we can call both 
 ```go
 package main
 
+import (
     "bytes"
     "encoding/json"
     "fmt"
@@ -221,7 +224,7 @@ Now, let's connect our project to Unleash so that you can toggle that feature fl
 You'll need 2 things:
 
 -   The URL of your Unleash instance's API. It's `http://localhost:4242/api/` for your local version.
--   The API token we created on our Unleash instance, feel free to create another one if you can't find it.
+-   The API token we created on our Unleash instance. If you didn't copy it, create a new one.
 
 With these 2, you can initialize your Unleash client as follows:
 

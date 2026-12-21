@@ -6,6 +6,7 @@ keywords: enterprise edge, edge, caching, scalability, performance, resilience, 
 og:site_name: Unleash
 og:title: Enterprise Edge Overview
 max-toc-depth: 3
+last-updated: December 17, 2026
 ---
 
 <Button small href="https://www.getunleash.io/plans" className="cta-button">Enterprise</Button>
@@ -23,7 +24,7 @@ Key features:
 - **Resilience**: Edge is designed to survive restarts and maintain functionality even if you lose connection to your Unleash server.
 - **Security**: Edge supports frontend applications without exposing sensitive data to end-users or to Unleash.
 
-Unleash Edge Enterprise is available as [hosted](#enterprise-edge-hosted) or [self-hosted](#enterprise-edge-self-hosted), see [Hosting options](/deploy/hosting-options#unleash-edge-options) for a detailed comparison.
+Unleash Enterprise Edge is available as [hosted](#enterprise-edge-hosted) or [self-hosted](#enterprise-edge-self-hosted), see [Hosting options](/deploy/hosting-options#unleash-edge-options) for a detailed comparison.
 
 ## How Edge works
 
@@ -47,7 +48,13 @@ Edge also aggregates usage metrics from connected SDKs and sends them upstream t
 
 ### Real-time updates with streaming
 
-Enterprise Edge supports streaming mode, which pushes configuration changes from Unleash to Edge with millisecond latency. Enable streaming for near-instant flag updates across your infrastructure.
+By default, Edge keeps its cache in sync with Unleash by polling the upstream API at a fixed interval. With streaming enabled, Edge opens a persistent connection to Unleash and receives feature flag changes as they happen. This reduces replication lag between Unleash and Edge from the polling interval to near real time.
+
+When streaming is enabled, Edge first synchronizes its cache from Unleash and then maintains a persistent connection for live updates. If the connection drops, Edge reconnects automatically and continues from the latest known state. During reconnection, Edge continues serving cached data to connected SDKs.
+
+Enabling streaming changes how Edge receives updates from Unleash, but it does not change how SDKs connect to Edge. SDKs continue to use the existing client and frontend endpoints.
+
+Streaming is available on the Enterprise Edge build with an Unleash Enterprise instance. For self-hosted Unleash, your license must include Edge streaming. For setup, monitoring, and troubleshooting, see [Configure streaming](/unleash-edge/configure-streaming).
 
 ## Enterprise Edge hosted
 
@@ -82,6 +89,15 @@ Enterprise Edge hosted is available in the following data centers:
 **South America:**
 - sa-east-1 (São Paulo)
 
+### Routing and regional failover
+
+When you run Enterprise Edge hosted in more than one region, your SDKs use a single Edge URL. Latency-based DNS routing sends each client to the region that responds fastest for that client.
+
+Unleash monitors the health of each region. If a region is unreachable for 90 seconds, DNS stops resolving to that region and clients connect to the next closest healthy region. Failover is automatic and requires no change to your SDK configuration.
+
+While clients move to another region, SDKs keep evaluating flags from their local cache.
+
+For how Unleash Cloud handles availability and disaster recovery, see [Hosting options](/deploy/hosting-options#cloud-hosted) and [Scaling Unleash](/guides/scaling-unleash).
 
 ## Enterprise Edge self-hosted
 
@@ -134,9 +150,9 @@ These metrics help you identify bottlenecks, verify regional deployments, and en
 
 ## Unleash Edge OSS
 
-To better support customers operating at scale, we are shifting our development focus to Enterprise Edge
+To better support customers operating at scale, we are shifting our development focus to Unleash Enterprise Edge:
 
 - **Long-Term Support (LTS)**: The OSS version of Edge is in LTS as of **December 12, 2025**.
 - **End-of-life (EOL)**: The OSS version reaches EOL on **December 31, 2026**.
 
-We recommend all OSS Edge users [migrate to an Enterprise plan](https://www.getunleash.io/pricing) with access to Unleash Edge Enterprise.
+We recommend all OSS Edge users [migrate to an Enterprise plan](https://www.getunleash.io/pricing) with access to Unleash Enterprise Edge.

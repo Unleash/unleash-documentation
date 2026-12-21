@@ -1,11 +1,12 @@
 ---
 title: How to Implement Feature Flags in Java
 slug: /guides/implement-feature-flags-in-java
-description: Guide for using Unleash feature flags
+description: "Implement feature flags in Java with Unleash: run locally, create a flag, add the Java SDK, and log flag status."
 keywords: implement, feature, flags, feature flags, unleash
 og:site_name: "Unleash Documentation"
 og:title: "How to Implement Feature Flags in Java"
 max-toc-depth: 3
+last-updated: October 26, 2026
 ---
 
 [Java](https://www.java.com/en/) is an object-oriented programming language often used for mobile development and large-scale enterprise applications. [Spring Boot](https://spring.io/projects/spring-boot) is a popular Java framework used to get apps up and running with minimal configuration.
@@ -111,7 +112,7 @@ The token should have access to the “development” environment, as shown in t
   ![Name your API token and make sure it is a backend SDK token.](/assets/java-tutorial-api-token-form.png)
 </Frame>
 
-The API token you generated can be managed in the API Access view in your project settings. It will be handy in Step 4.
+Copy the token now. Unleash shows it only once, when you create it. You'll need it in Step 4.
 
 ## 4. Add Unleash to a Java app
 
@@ -144,7 +145,9 @@ In the file `pom.xml` on line 82, add the following code:
 Next, in `ExampleApp.java`, import the Unleash Java SDK with this code snippet:
 
 ```java
-
+import io.getunleash.DefaultUnleash;
+import io.getunleash.Unleash;
+import io.getunleash.util.UnleashConfig;
 ```
 
 In the main function of that file on line 21, set up the Unleash Client configuration that will initialize when the app runs. In this tutorial, we are using synchronized initialization.

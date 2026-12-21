@@ -1,9 +1,10 @@
 ---
 title: Feature availability and versioning
-description: Learn about Unleash plans, feature availability, beta features, and semantic versioning for Unleash, Unleash Edge, and SDKs.
-keywords: ["availability", "versioning", "plans", "pricing", "open source", "enterprise", "beta", "semantic versioning"]
+description: Learn how Unleash documents feature availability by plan and version, including beta features and versioning for Unleash, Unleash Edge, and SDKs.
+keywords: ["availability", "versioning", "plans", "open source", "enterprise", "beta", "semantic versioning"]
 og:site_name: Unleash Documentation
 og:title: Feature availability and versioning
+last-updated: November 27, 2026
 ---
 
 Your Unleash [plan](#plans) and [version](#versioning) determine what features you have access to. Our documentation displays the availability for each feature using the following annotation:
@@ -14,14 +15,17 @@ This is an example of a feature that is only available to Enterprise customers w
 
 ## Plans
 
-- [Open Source](https://www.getunleash.io/pricing) - Available on [GitHub](https://github.com/Unleash/unleash) under an Apache 2.0 license.
-- [Enterprise](https://www.getunleash.io/pricing) - Available as pay-as-you-go or as an annual contract, either as cloud-hosted or self-hosted.
-- Pro - Currently not offered.
+Availability annotations refer to two plans:
+
+- **Open Source** - Available on [GitHub](https://github.com/Unleash/unleash). The source code and the `unleash-server` npm package are licensed under AGPLv3 from v8.0.0 onwards, and under Apache 2.0 in earlier versions. Official Docker images are licensed under Apache 2.0.
+- **Enterprise** - Available as pay-as-you-go or as an annual contract, under a commercial license.
+
+For pricing, billing, hosting options, and data retention, see [Plans and billing](/support/billing). For a feature-by-feature breakdown of the two plans, see [Unleash OSS and Unleash Enterprise comparison](/support/oss-comparison).
 
 ## Unleash Edge
 
-- Open Source - Deprecated in favor of the Enterprise edition. Long-term support starts December 10, 2025. End-of-life is December 31, 2026.
-- Enterprise - Available as cloud-hosted or self-hosted. Requires Unleash Enterprise v7.3+.
+- **Open Source** - Deprecated in favor of the Enterprise edition. Long-term support starts December 10, 2025. End-of-life is December 31, 2026.
+- **Enterprise** - Requires Unleash Enterprise v7.3 or later. See [Plans and billing](/support/billing) for hosting and add-on options.
 
 ## Beta features
 
@@ -29,9 +33,9 @@ Some new Unleash features are tagged as `BETA` in the documentation. This means 
 
 ## Versioning
 
-Unleash uses [semantic versioning](https://semver.org/) with release notes available on [GitHub](https://github.com/Unleash/unleash/releases). If you are using Unleash Cloud, your instance is automatically on the latest build.
+Unleash versions use the format `MAJOR.MINOR.BUILD`. Builds can include new features and other changes as well as fixes. Unleash Open Source and Unleash Enterprise share major and minor versions, but their builds are numbered independently. For what each part of the version means, where to find each build, and what to expect when you upgrade, see [Versioning](/release-notes) in the release notes overview.
 
-Unleash Cloud is a hosted service with continuous delivery. For transparency, we append build metadata to the base semantic version for every deployment. For example, in `7.0.10+6945.8192287`, `7.0.10` is the base release and `+6945.8192287` identifies the exact build.
+If you are using Unleash Cloud, your instance is automatically on the latest Unleash Enterprise build. Unleash Cloud is a hosted service with continuous delivery. For transparency, we append build metadata to the base version for every deployment. For example, in `8.3.3+27802.9fe5f69d41`, `8.3.3` is the base release and `+27802.9fe5f69d41` identifies the exact build.
 
 If you're self-hosting Unleash, see [Upgrading Unleash](/deploy/upgrading-unleash) for how to keep your instance up to date.
 
@@ -42,3 +46,13 @@ In cases where a feature requires both a minimum Unleash version and a minimum U
 <Button small outlined className="version-button" href="/support/availability">v5.7</Button> <Button small outlined className="version-button" href="/support/availability">Edge v20.1</Button>
 
 This indicates that the feature is available in Unleash version `5.7` or later and Unleash Edge version `20.1` or later.
+
+### SDK versioning
+
+Each [SDK](/sdks) follows semantic versioning and publishes its own release notes on GitHub. When a feature requires a minimum SDK version, the SDK documentation marks it with the following annotation:
+
+<Button small outlined className="version-button" href="/support/availability#sdk-versioning">SDK v6.9.0+</Button>
+
+This indicates that the feature is available in version `6.9.0` or later of that SDK. The version refers to the SDK, not to Unleash.
+
+To see which features each backend SDK supports, see the [feature compatibility tables](/sdks#feature-compatibility-in-backend-sdks).

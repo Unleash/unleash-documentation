@@ -1,11 +1,12 @@
 ---
 title: How to Implement Feature Flags in JavaScript
 slug: /guides/implement-feature-flags-in-javascript
-description: How to use Unleash feature flags with plain JavaScript.
+description: "Implement feature flags in plain JavaScript with Unleash: run locally, create a flag, add the Browser SDK, and toggle UI."
 keywords: implement, feature, flags, feature flags, unleash
 og:site_name: "Unleash Documentation"
 og:title: "How to Implement Feature Flags in JavaScript"
 max-toc-depth: 3
+last-updated: October 26, 2026
 ---
 
 In this tutorial we'll show you how to add feature flags to a plain JavaScript app, using [Unleash](https://www.getunleash.io/) and the official [Unleash Browser SDK](/sdks/javascript-browser). With Unleash, an open-source feature flag service, you can add feature flags to your application and release new features faster.
@@ -98,9 +99,7 @@ In the `index.html` file, add the following:
     <body>
         <main>
             <h1>🐾 Corgi Cuteness 🐾</h1>
-            <Frame background="subtle">
-  <img id="corgi-img" src="/assets/#" alt="Adorable Corgi" />
-</Frame>
+            <img id="corgi-img" src="#" alt="Adorable Corgi" />
             <p id="fun-fact" class="notice"></p>
             <button id="new-corgi-btn">Show Me Another Corgi!</button>
         </main>
@@ -174,7 +173,7 @@ Now, let's connect our project to Unleash so that you can toggle a feature flag 
 You'll need two things:
 
 -   The URL of your Unleash instance's API. It's `http://localhost:4242/api/` for your local version.
--   A [backend token](/concepts/api-tokens-and-client-keys#backend-tokens). You can create one inside a project in **Settings > API access**.
+-   A [backend token](/concepts/api-tokens-and-client-keys#backend-tokens). You can create one inside a project in **Settings > API access**. Copy it when you create it, because Unleash shows a token only once.
 
 You can now initialize your Unleash client as follows:
 

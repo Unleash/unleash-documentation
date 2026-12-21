@@ -5,13 +5,14 @@ keywords: a/b testing, feature flags, experimentation, variants, unleash
 og:site_name: "Unleash Documentation"
 og:title: "Implement A/B testing using feature flags"
 max-toc-depth: 3
+last-updated: December 17, 2026
 ---
 
 Feature flags are a great way to run A/B or multivariate tests with minimal code modifications, and Unleash offers built-in features that make it easy to get started. In this tutorial, we will walk through how to do an A/B test using Unleash with your application.
 
 ## How to perform A/B testing with feature flags
 
-To follow along with this tutorial, you need access to an Unleash instance to create and manage feature flags. Head over to our [Quick Start documentation](/get-started/quickstart) for options, including running locally or using an [Unleash SaaS instance](https://www.getunleash.io/pricing).
+To follow along with this tutorial, you need access to an Unleash instance to create and manage feature flags. Head over to our [Quick Start documentation](/get-started/quickstart) for options, including running locally or using an [Unleash Enterprise instance](https://www.getunleash.io/pricing).
 
 With Unleash set up, you can use your application to talk to Unleash through one of our [SDKs](/sdks).
 
@@ -66,7 +67,7 @@ In this tutorial, we'll use a gradual rollout strategy with the rollout percenta
   Activation strategies are defined and configured on the Unleash server. Backend SDKs evaluate feature flags locally using the configuration retrieved from the server. For frontend SDKs, evaluation happens on the server side, and the results are delivered to the client by the Unleash server or Unleash Edge.
 </Note>
 
-Let's set up the strategy! Open your feature flag, and select an environment. Click **Add strategy**, select **Gradual rollout**, and click **Configure**.
+Let's set up the strategy! Open your feature flag, and select an environment. Click **Add strategy**, then under **Set up manually**, click **Configure**.
 
 <Frame background="subtle">
   ![Add your first strategy from the flag view in Unleash.](/assets/add-strategy.png)
@@ -103,9 +104,9 @@ A variant has three components that define it:
     - a type: This defines the data format of the payload and can be one of the following options: `string`, `json`, `csv`, or `number`.
     - a value: The payload data associated with the variant. The format of the data must correspond with the one specified in the type property.
 
-Open the gradual rollout strategy, select the **Variants** tab, and click **Add variant**. Enter a unique name for the variant. For the purpose of this tutorial, we’ve created 2 variants: `variantA` and `variantB`. In a real-world use case, we recommend more specific names to be comprehensible and relevant to the versions of the feature you’re referencing. Create additional variants if you need to test more versions.
+Open the gradual rollout strategy and, in the **Variants** section, click **Add variant**. Enter a unique name for the variant. For the purpose of this tutorial, we’ve created 2 variants: `variantA` and `variantB`. In a real-world use case, we recommend more specific names to be comprehensible and relevant to the versions of the feature you’re referencing. Create additional variants if you need to test more versions.
 
-Next, decide the percentage of users to target for each variant, known as the variant weight. By default, 50% of users will be targeted between 2 variants. For example, 50% of users within the 35% of users targeted from the rollout percentage you defined earlier would experience `variantA`. Toggle **Custom percentage** to change the default variant weights.
+Next, decide the percentage of users to target for each variant, known as the variant weight. By default, 50% of users will be targeted between 2 variants. For example, 50% of users within the 35% of users targeted from the rollout percentage you defined earlier would experience `variantA`. To change the default variant weights, enter a percentage in a variant's **Weight** field.
 
 <Frame background="subtle">
   ![You can configure multiple strategy variants for A/B testing within the gradual rollout form.](/assets/use-case-experiment-variants.png)
@@ -115,7 +116,9 @@ Next, decide the percentage of users to target for each variant, known as the va
 
 Unleash is built to give developers confidence in their ability to run A/B tests effectively. One critical component of implementing A/B testing strategies is maintaining a consistent experience for each user across multiple user sessions.
 
-For example, user `uuid1234` should be the target of `variantA` regardless of their session. The original subset of users that get `variantA` will continue to experience that variation of the feature over time. At Unleash, we call this [stickiness](/concepts/stickiness). You can define the parameter of stickiness in the gradual rollout form. By default, stickiness is calculated by `sessionId` and `groupId`.
+For example, user `uuid1234` should be the target of `variantA` regardless of their session. The original subset of users that get `variantA` will continue to experience that variation of the feature over time. At Unleash, we call this [stickiness](/concepts/stickiness). You can define the parameter of stickiness in the gradual rollout form.
+
+By default, Unleash calculates stickiness from the `userId` context field and falls back to the `sessionId` if the `userId` is unavailable. The strategy's `groupId` is also part of the calculation. It defaults to the feature flag name, giving each flag an independent distribution; assigning the same `groupId` to multiple flags correlates their rollouts.
 
 ### Track A/B testing for your key performance metrics
 
@@ -132,9 +135,11 @@ Your client SDK will emit an impression event when it calls `isEnabled` or `getV
 
 Strategy variants are meant to work with impression data. You get the name of the variant sent to your analytics tool, which allows you a better understanding of what happened, rather than seeing a simple true/false from your logs.
 
+You can also use [impact metrics](/concepts/impact-metrics) to monitor aggregate product and system metrics during a rollout and automate [safeguards](/concepts/impact-metrics#configure-safeguards). To attribute outcomes to individual flag or variant exposure in an A/B test, send impression events to an analytics tool.
+
 The output from the impression data in your app may look like this code snippet:
 
-```js
+```json
 {
     "eventType": "getVariant",
     "eventId": "c41aa58b-d2c7-45cf-b668-7267f465e01a",
@@ -194,21 +199,21 @@ An advantage of having your feature disabled for the Control group is that you c
 
 Here is an example of a payload that is returned from Google Analytics that includes impression event data:
 
-```js
+```json
 {
-    "client_id": "unleash_client"
-    "user_id": "uuid1234"
-    "timestamp_micros": "1730407349525000"
-    "non_personalized_ads": true
+    "client_id": "unleash_client",
+    "user_id": "uuid1234",
+    "timestamp_micros": "1730407349525000",
+    "non_personalized_ads": true,
     "events": [
         {
-            "name":"select_item"
+            "name": "select_item",
             "params": {
-                "items":[]
-                "event":"screen_view"
-                "app_name":"myAppName"
-                "feature":"myFeatureName"
-                "treatment":"variantValue"
+                "items": [],
+                "event": "screen_view",
+                "app_name": "myAppName",
+                "feature": "myFeatureName",
+                "treatment": "variantValue"
             }
         }
     ]

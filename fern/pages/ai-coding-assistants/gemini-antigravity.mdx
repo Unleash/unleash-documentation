@@ -1,0 +1,268 @@
+---
+title: Integrate Unleash with Google Gemini and Antigravity
+og:site_name: Unleash Documentation
+og:title: Integrate Unleash with Google Gemini and Antigravity for AI-powered feature flag management
+description: Configure the Unleash MCP server to automate feature flag management in Google Antigravity (desktop app and CLI) and Gemini Code Assist.
+keywords: antigravity, google antigravity, gemini, gemini cli, gemini code assist, mcp, model context protocol, ai, llm, coding assistants, feature flags, automation
+max-toc-depth: 3
+slug: integrate/gemini-antigravity
+last-updated: November 5, 2026
+---
+
+The [Unleash MCP server](/integrate/mcp) connects Google's agentic coding tools to your Unleash instance, enabling AI-assisted feature flag management.
+This page covers how to install and configure the server in Antigravity and Gemini. To learn what the server can do, see [Unleash MCP server](/integrate/mcp).
+
+Google's current agentic platform is [Antigravity](https://antigravity.google/), the successor to Gemini CLI. It supports MCP across two local surfaces that share one engine and configuration:
+
+- **Antigravity desktop app** — The flagship "agent control tower," where you launch and supervise many agents in parallel
+- **Antigravity CLI** — The same engine in the terminal, run with the `agy` command
+
+If your team is still on Gemini Code Assist or Gemini CLI under a paid license, that setup remains supported. See [Gemini Code Assist and Gemini CLI](#gemini-code-assist-and-gemini-cli) below.
+
+<Info>
+Antigravity is Google's newest platform and it ships new versions almost every week. The configuration and commands here are verified against v2.4.2 of the desktop app and v1.1.7 of the CLI. If a detail looks different in your build, check the [Antigravity docs](https://antigravity.google/docs) for the current behavior.
+</Info>
+
+<Note>
+This guide covers the **local** Unleash MCP server, a stdio process that runs in the Antigravity desktop app and CLI. It is the simplest setup and the focus of this page.
+
+Unleash also offers a [remote MCP server](/integrate/mcp#remote-mcp-server) (Streamable HTTP, available on Enterprise plans), which matters for Antigravity managed agents that run server-side in a network-isolated sandbox that cannot reach a local stdio server. In that case, configure the remote server with a `serverUrl` (see [Managed agents](#managed-agents-and-the-remote-server)), make your Unleash host reachable, and allow write methods (POST, PATCH, DELETE) so flag changes work.
+</Note>
+
+## Prerequisites
+
+Before you begin, make sure you have the following:
+
+- Node.js 24 or later: The MCP server is distributed as an npm package
+- Antigravity: The [desktop app or the CLI](https://antigravity.google/download))
+- A signed-in Antigravity session: Sign in with your Google account, or use Cloud OAuth against a Gemini Enterprise Agent Platform project for enterprise
+- An Unleash instance: Cloud or self-hosted, with API access enabled
+- A [personal access token](/concepts/api-tokens-and-client-keys#personal-access-tokens) (PAT): With permissions to create and manage feature flags
+
+<Warning>
+You must sign in before the agent can call MCP tools. You can add the server and inspect the configuration before signing in, but the first tool call in an unauthenticated session prompts you to log in through Google. Sign in first.
+</Warning>
+
+## Install the MCP server
+
+Antigravity stores MCP configuration in a dedicated `mcp_config.json` file. The desktop app and the CLI read the same configuration, so you set up the server once.
+
+<Steps>
+
+<Step title="Create a credentials file">
+
+Store your Unleash credentials in a centralized file and source it from your shell profile:
+
+```bash
+mkdir -p ~/.unleash
+cat > ~/.unleash/mcp.env << 'EOF'
+UNLEASH_BASE_URL=https://your-instance.getunleash.io
+UNLEASH_PAT=your-personal-access-token
+EOF
+chmod 600 ~/.unleash/mcp.env
+```
+
+Add to your `~/.zshrc` or `~/.bashrc`:
+
+```bash
+# Unleash MCP credentials
+if [ -f ~/.unleash/mcp.env ]; then
+  source ~/.unleash/mcp.env
+  export UNLEASH_BASE_URL UNLEASH_PAT
+fi
+```
+
+Restart your terminal or run `source ~/.zshrc` to load the variables.
+
+To opt in to [feedback reports](/integrate/mcp#send-feedback), also add `UNLEASH_MCP_SEND_FEEDBACK=true` to `~/.unleash/mcp.env`, export it from your shell profile, and reference it in `mcp_config.json` as `"UNLEASH_MCP_SEND_FEEDBACK": "${UNLEASH_MCP_SEND_FEEDBACK}"`.
+
+| Variable | Description | Required |
+|----------|-------------|----------|
+| `UNLEASH_BASE_URL` | Your Unleash instance URL, without a trailing `/api`. | Yes |
+| `UNLEASH_PAT` | A personal access token with flag creation permissions. | Yes |
+| `UNLEASH_MCP_SEND_FEEDBACK` | Set to `true` to opt in to [feedback reports](/integrate/mcp#send-feedback). With `false`, the assistant doesn't see the `send_feedback` tool. | No |
+
+</Step>
+
+<Step title="Add the server to mcp_config.json">
+
+Edit the global MCP configuration at `~/.gemini/config/mcp_config.json` and add the Unleash server:
+
+```json title="~/.gemini/config/mcp_config.json"
+{
+  "mcpServers": {
+    "unleash": {
+      "command": "npx",
+      "args": ["-y", "@unleash/mcp@latest"],
+      "env": {
+        "UNLEASH_BASE_URL": "${UNLEASH_BASE_URL}",
+        "UNLEASH_PAT": "${UNLEASH_PAT}"
+      }
+    }
+  }
+}
+```
+
+In the desktop app, you can also add the server through the built-in MCP Store UI instead of editing the file. Both surfaces use the same configuration.
+
+<Note>
+Antigravity uses a `mcpServers` object (the same shape as Gemini CLI and Claude Code).
+The `command` is a string and `args` is an array. Use the `${VAR}` brace form in `env` and make sure the variables are exported in your shell.
+Avoid the no-brace `$VAR` form and bash-style defaults like `${VAR:-default}`, which are not evaluated.
+
+To scope the server to a single team or workspace, put the same block in a workspace `.agents/mcp_config.json` or in a plugin's `plugins/<name>/mcp_config.json`.
+</Note>
+
+</Step>
+
+<Step title="Verify the installation">
+
+Start an Antigravity session (desktop or CLI) and run the `/mcp` command, which lists configured MCP servers and their tools:
+
+```text
+/mcp
+```
+
+The `unleash` server appears with its tools once you are signed in. You can also ask the agent, "What Unleash MCP tools are available?" to confirm which tools are discovered.
+
+</Step>
+
+</Steps>
+
+## Approval and oversight model
+
+Antigravity enforces an authoring-time boundary that also governs how MCP tool calls run. The controls differ slightly between the two surfaces.
+
+### In the CLI
+
+The CLI gates agent actions through permission modes. Documented values include `always-proceed`, `agent-decides`, and `asks-for-review`, with stricter modes like `request-review` and `strict`. Useful flags:
+
+- `--mode` sets the execution mode for the session (either `accept-edits` or `plan`)
+- `--sandbox` runs with terminal restrictions
+- `--dangerously-skip-permissions` auto-approves every tool request (reserve for isolated environments)
+
+Keep a prompting mode for writes so you review the flag name, environment, or rollout before a write like `release` or `kill_switch` runs.
+
+### In the desktop app
+
+The desktop app applies the same gate through a Human-in-the-Loop review pane.
+As an agent works, it produces **Artifacts** (plans, task lists, walkthroughs, and browser recordings) that you review and comment on inline before it proceeds.
+
+Desktop review can be relaxed to proceed automatically, which is convenient but removes the human gate.
+Treat local review as an authoring-time convenience, and rely on the feature flag (and, at enterprise scale, Cloud IAM) as the boundary that cannot be switched off.
+Enable [change requests](/concepts/change-requests) on production environments so enabling a flag requires human approval regardless of what any agent does.
+
+## Tools and workflows
+
+Once the server is connected, Antigravity and Gemini can use every tool the Unleash MCP server exposes. To learn what the server can do and see step-by-step [workflows](/integrate/mcp#workflows), read [Unleash MCP server](/integrate/mcp). For the current list of tools, see the [README on GitHub](https://github.com/Unleash/unleash-mcp#tools).
+
+### Feedback reports
+
+To opt in to [feedback reports](/integrate/mcp#send-feedback), set `UNLEASH_MCP_SEND_FEEDBACK` to `"true"` in the `env` block of `~/.gemini/config/mcp_config.json`. For [Gemini CLI and Gemini Code Assist](#gemini-code-assist-and-gemini-cli), set it in `~/.gemini/settings.json`. Antigravity and Gemini CLI don't show consent prompts, so feedback reports stay off until you set the variable. To learn more, see [Clients without a consent prompt](/integrate/mcp#clients-without-a-consent-prompt).
+
+To hide the `send_feedback` tool from the assistant, set the variable to `"false"`. To learn what a report contains, see [What is recorded](/integrate/mcp#what-is-recorded).
+
+## Enterprise governance
+
+Enterprises run Antigravity through the [Gemini Enterprise Agent Platform](https://cloud.google.com/blog/topics/developers-practitioners/io26-news-for-agent-developers-on-google-cloud). Developers connect the desktop app and the CLI to a Google Cloud project with Cloud OAuth and an Agent Platform Project ID and region. Agent inference then runs inside your own cloud boundary, with regional endpoints and Google Cloud's standard data protections.
+
+MCP tool use is governed by Google Cloud IAM, so you enforce the approved path centrally rather than per machine:
+
+- **Grant access deliberately** — The `roles/mcp.toolUser` role controls who and what can call MCP tools.
+- **Allowlist tools** — IAM Deny policies on `mcp.googleapis.com/tools.call` let you permit the vetted Unleash tools and block others, filtered by tool name, read-only status, service, or OAuth client.
+- **Secure the deployment** — Agent Identity, Agent Gateway, Agent Security, and Agent Registry govern how agents authenticate and connect.
+
+This pairs with Unleash's own governance. The MCP server inherits the PAT's permissions and cannot exceed them, so scope the token tightly. Enable [change requests](/concepts/change-requests) on production so enabling a flag requires human approval regardless of what any agent requests. Antigravity governs how the agent runs and which tools it can reach; Unleash governs how the release ships.
+
+<Note>
+Enterprise deployment supports the Antigravity desktop app and CLI. The standalone Antigravity IDE is not a supported enterprise surface. Some Agent Platform MCP governance is still rolling out, so confirm current capabilities for your project.
+</Note>
+
+### Managed agents and the remote server
+
+Antigravity can run managed agents server-side, each in its own isolated, network-restricted sandbox. Those sandboxes cannot reach a local stdio server, so for flag operations inside a managed agent, use the [remote Unleash MCP server](/integrate/mcp#remote-mcp-server) with the `serverUrl` field:
+
+```json title="~/.gemini/config/mcp_config.json"
+{
+  "mcpServers": {
+    "unleash-remote": {
+      "serverUrl": "https://your-instance.getunleash.io/api/admin/mcp",
+      "headers": { "Authorization": "${UNLEASH_PAT}" }
+    }
+  }
+}
+```
+
+Your Unleash instance exposes this endpoint at `/api/admin/mcp` once you enable it under **Admin settings > Remote MCP server**. Pass your PAT as the raw `Authorization` header value, with no `Bearer` prefix. Antigravity uses `serverUrl` for remote servers (Gemini CLI used `url`). Make the host reachable, allow write methods, and verify the authentication flow works in a headless environment. For everyday work in the desktop app and CLI, the local stdio server is simpler.
+
+## Gemini Code Assist and Gemini CLI
+
+The move from Gemini CLI to Antigravity is a transition, not a hard cutover. On June 18, 2026, Gemini CLI and the Gemini Code Assist IDE extensions stopped serving the free, Google AI Pro, and Ultra tiers, and Gemini Code Assist for GitHub stopped accepting new installations. Access under a paid **Gemini Code Assist Standard or Enterprise** license remains unchanged, so those teams can keep using Gemini CLI and Code Assist today.
+
+In that setup, configure the Unleash MCP server in `~/.gemini/settings.json` under a `mcpServers` key (Gemini CLI supports both `$VAR` and `${VAR}` expansion there):
+
+```json title="~/.gemini/settings.json"
+{
+  "mcpServers": {
+    "unleash": {
+      "command": "npx",
+      "args": ["-y", "@unleash/mcp@latest"],
+      "env": {
+        "UNLEASH_BASE_URL": "${UNLEASH_BASE_URL}",
+        "UNLEASH_PAT": "${UNLEASH_PAT}"
+      }
+    }
+  }
+}
+```
+
+When you move to Antigravity, the MCP configuration moves to `mcp_config.json`, and you can bring your existing setup across with `agy plugin import gemini`. The Unleash tools and workflows are identical on both.
+
+## Troubleshooting
+
+<Accordion title="The agent asks me to log in before every tool call">
+Antigravity requires a signed-in session before it can call MCP tools. Sign in with your Google account, or use Cloud OAuth against your Gemini Enterprise Agent Platform project. You can add and inspect the server configuration before signing in, but tool calls need authentication.
+</Accordion>
+
+<Accordion title="MCP server not appearing in Antigravity">
+- Verify the file is `~/.gemini/config/mcp_config.json` (global) or a workspace `.agents/mcp_config.json`
+- Confirm the root key is `mcpServers`, `command` is a string, and `args` is an array
+- Run `/mcp` in a session to check the server status
+- In the desktop app, check the MCP Store UI to confirm the server is enabled
+- Restart Antigravity after making changes
+</Accordion>
+
+<Accordion title="Environment variables not applied">
+- Use the `${VAR}` brace form in `env` and make sure the variables are exported in your shell
+- Do not use the no-brace `$VAR` form; it has a [known expansion bug](https://github.com/github/github-mcp-server/issues/2418)
+- Do not use bash-style defaults like `${VAR:-default}`; they are not evaluated. Use a plain `${VAR}` or a literal value instead
+</Accordion>
+
+<Accordion title="Authentication or API errors">
+- Confirm your Unleash PAT is valid and has not expired
+- Check that the PAT has permissions to create and manage feature flags
+- Verify that `UNLEASH_BASE_URL` does not include `/api` at the end (the server appends it, and a trailing `/api` produces doubled `/api/api/` paths)
+- Test directly: `curl -H "Authorization: $UNLEASH_PAT" "$UNLEASH_BASE_URL/api/admin/projects"`
+</Accordion>
+
+<Accordion title="Node.js not found">
+Local servers using npx require Node.js 24+. Verify with `node --version`. If Node.js is installed but not found by Antigravity, check that it inherits your shell PATH.
+</Accordion>
+
+<Accordion title="A managed or cloud agent cannot reach Unleash">
+Managed agents run in isolated, network-restricted sandboxes and cannot run a local stdio server. Use the [remote Unleash MCP server](/integrate/mcp#remote-mcp-server) with the `serverUrl` field, make your Unleash host reachable, and allow write methods. For everyday work, run flag operations in the desktop app or CLI instead.
+</Accordion>
+
+<Accordion title="Feedback is disabled">
+`send_feedback` returns this message until you opt in, because Antigravity and Gemini CLI don't show consent prompts. To opt in, set `UNLEASH_MCP_SEND_FEEDBACK` to `"true"` in the `env` block of `~/.gemini/config/mcp_config.json`, or of `~/.gemini/settings.json` for Gemini CLI, and restart the server. Feedback settings don't affect flag operations.
+</Accordion>
+
+## Related resources
+
+- [Unleash MCP server on GitHub](https://github.com/Unleash/unleash-mcp)
+- [Google Antigravity documentation](https://antigravity.google/docs)
+- [Antigravity MCP configuration](https://antigravity.google/docs/mcp)
+- [Antigravity hooks](https://antigravity.google/docs/hooks)
+- [Gemini Enterprise Agent Platform](https://cloud.google.com/blog/topics/developers-practitioners/io26-news-for-agent-developers-on-google-cloud)
+- [Impact Metrics](/concepts/impact-metrics)
+- [Unleash architecture overview](/get-started/unleash-overview)

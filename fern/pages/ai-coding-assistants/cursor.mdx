@@ -1,0 +1,284 @@
+---
+title: Integrate Unleash with Cursor
+og:site_name: Unleash Documentation
+og:title: Integrate Unleash with Cursor for AI-powered feature flag management
+description: Configure the Unleash MCP server to automate feature flag management in Cursor IDE and CLI.
+keywords: cursor, mcp, model context protocol, ai, llm, coding assistants, feature flags, automation
+max-toc-depth: 3
+slug: integrate/cursor
+last-updated: November 5, 2026
+---
+
+The [Unleash MCP server](/integrate/mcp) connects Cursor to your Unleash instance, enabling AI-assisted feature flag management.
+This page covers how to install and configure the server in Cursor. To learn what the server can do, see [Unleash MCP server](/integrate/mcp).
+
+Cursor supports MCP across two interfaces:
+
+- **Cursor IDE** — The primary interface, an AI-first code editor with Agent mode
+- **Cursor CLI** — Terminal-based agent access via the `agent` command
+
+## Prerequisites
+
+Before you begin, make sure you have the following:
+
+- Node.js 24 or later: The MCP server is distributed as an npm package
+- Cursor: [IDE or CLI](https://cursor.com/download) installed
+- An Unleash instance: Cloud or self-hosted, with API access enabled
+- A [personal access token](/concepts/api-tokens-and-client-keys#personal-access-tokens) (PAT): With permissions to create and manage feature flags
+
+## Install the MCP server
+
+The Unleash MCP server runs as a local stdio process. Configuration differs between the IDE and CLI, but both use the same npm package and credentials.
+
+First, create a credentials file:
+
+```bash
+mkdir -p ~/.unleash
+cat > ~/.unleash/mcp.env << 'EOF'
+UNLEASH_BASE_URL=https://your-instance.getunleash.io
+UNLEASH_PAT=your-personal-access-token
+EOF
+chmod 600 ~/.unleash/mcp.env
+```
+
+| Variable | Description | Required |
+|----------|-------------|----------|
+| `UNLEASH_BASE_URL` | Your Unleash instance API URL. | Yes |
+| `UNLEASH_PAT` | A personal access token with flag creation permissions. | Yes |
+| `UNLEASH_MCP_SEND_FEEDBACK` | Set to `true` or `false` to opt in to or out of [feedback reports](/integrate/mcp#send-feedback) without a consent prompt. With `false`, the assistant doesn't see the `send_feedback` tool. | No |
+
+Now configure your preferred interface:
+
+<Tabs>
+
+<Tab title="Cursor IDE">
+
+**Requirements:** [Cursor](https://cursor.com) installed.
+
+You can add the Unleash MCP server with a one-click install from cursor.directory or by creating the configuration file manually.
+
+<Tabs>
+
+<Tab title="One-click install">
+
+The Unleash MCP server is listed on [cursor.directory](https://cursor.directory/plugins/mcp-unleash).
+
+Click **Add to Cursor** on the listing page, or [open this link](https://cursor.com/en/install-mcp?name=unleash&config=eyJjb21tYW5kIjoibnB4IC15IEB1bmxlYXNoL21jcEBsYXRlc3QiLCJlbnYiOnsiVU5MRUFTSF9CQVNFX1VSTCI6IiIsIlVOTEVBU0hfUEFUIjoiIn19
+) directly.
+
+Cursor opens and pre-fills the MCP server configuration. The installer prompts you for your `UNLEASH_BASE_URL` and `UNLEASH_PAT` values.
+
+<Warning>
+The one-click flow writes credentials directly into `.cursor/mcp.json`. This is fine for personal use, but for team projects you should replace the inline values with an `envFile` reference so the configuration file is safe to commit. See the "Create file manually" tab for details.
+</Warning>
+
+</Tab>
+
+<Tab title="Create file manually">
+
+<Steps>
+
+<Step title="Create the configuration file">
+
+Create `.cursor/mcp.json` at your project root:
+
+```json title=".cursor/mcp.json"
+{
+  "mcpServers": {
+    "unleash": {
+      "command": "npx",
+      "args": ["-y", "@unleash/mcp@latest"],
+      "envFile": "~/.unleash/mcp.env"
+    }
+  }
+}
+```
+
+This file contains no credentials, only a reference to the `envFile` you created earlier. You can safely commit it to version control.
+
+<Tip>
+Cursor also supports `${env:NAME}` variable interpolation as an alternative to `envFile`. Source your credentials in your shell profile and reference them with `"env": { "UNLEASH_BASE_URL": "${env:UNLEASH_BASE_URL}" }`. This is useful if you need per-variable control or want to mix environment sources.
+</Tip>
+</Step>
+
+<Step title="Verify the installation">
+Open Cursor Settings, navigate to **Tools & MCPs**. The Unleash server should appear in the list of **Installed MCP Servers**.
+
+Within an Agent session, ask: "What Unleash MCP tools are available?" The agent lists every available tool.
+
+To view MCP logs, open the Output panel (`Cmd+Shift+U`) and select **MCP Logs** from the dropdown.
+</Step>
+
+</Steps>
+
+</Tab>
+
+</Tabs>
+
+**Configuration scopes:**
+
+| Location | Scope | Use case |
+|----------|-------|----------|
+| `.cursor/mcp.json` (project root) | Project | Team-shared, version controlled |
+| `~/.cursor/mcp.json` | Global | Personal settings across all projects |
+
+Both are merged; project takes precedence on conflict. For team collaboration, use the project-level file.
+
+<Note>
+Cursor uses its own `.cursor/mcp.json` location with the `"mcpServers"` root key. This differs from VS Code's `.vscode/mcp.json` with a `"servers"` root key. If you are migrating from VS Code, update the file location and root key.
+</Note>
+
+</Tab>
+
+<Tab title="Cursor CLI">
+
+**Requirements:** macOS, Linux, or WSL.
+
+<Steps>
+
+<Step title="Install the Cursor CLI">
+```bash
+curl https://cursor.com/install -fsS | bash
+```
+</Step>
+
+<Step title="Verify the installation">
+```bash
+agent --version
+```
+</Step>
+
+<Step title="Confirm MCP configuration">
+The CLI shares the same `.cursor/mcp.json` configuration as the IDE, following project > global > nested precedence.
+If you already configured the MCP server for the IDE, the CLI picks it up automatically.
+
+If you haven't configured it yet, create the `.cursor/mcp.json` file as shown in the Cursor IDE tab.
+</Step>
+
+</Steps>
+
+Run `agent` to start an interactive session. You can use the same Unleash MCP tools as in the IDE.
+
+The CLI supports three modes:
+- **Agent** (default) — Full autonomy with tool access
+- **Plan** — Design approach before implementation
+- **Ask** — Read-only exploration
+
+For non-interactive execution:
+
+```bash
+agent -p "Check if any feature flags should be cleaned up" --output-format text
+```
+
+Use the `--approve-mcps` flag to auto-approve MCP servers without interactive prompts:
+
+```bash
+agent --approve-mcps "Evaluate this change for feature flagging"
+```
+
+**Cloud handoff:** Pass `-c` or prepend `&` to a message to hand off a session to a Cloud Agent:
+
+```bash
+agent -c "Add feature flags to all payment endpoints and open a PR"
+```
+
+**CLI MCP management commands:**
+
+```bash
+agent mcp list               # View configured servers and their status
+agent mcp enable unleash     # Enable a server
+agent mcp disable unleash    # Disable a server
+```
+
+<Note>
+`agent mcp list` may show "not loaded (needs approval)" before your first interactive session. This is normal. MCP servers are loaded when an agent session starts. Run `agent --approve-mcps` to start a session that auto-approves the server, or approve it interactively when prompted.
+</Note>
+
+</Tab>
+
+</Tabs>
+
+## Tools and workflows
+
+Once the server is connected, Cursor can use every tool the Unleash MCP server exposes. To learn what the server can do and see step-by-step [workflows](/integrate/mcp#workflows), read [Unleash MCP server](/integrate/mcp). For the current list of tools, see the [README on GitHub](https://github.com/Unleash/unleash-mcp#tools).
+
+### Feedback reports
+
+The first time the assistant tries to send a [feedback report](/integrate/mcp#send-feedback), Cursor shows a consent prompt in the chat. The MCP server saves whether you opted in or out, so you see the prompt only once.
+
+To opt in or out without the prompt, add `UNLEASH_MCP_SEND_FEEDBACK=true` or `UNLEASH_MCP_SEND_FEEDBACK=false` to your `envFile`, or set the variable in the `env` block of `.cursor/mcp.json`. To learn what a report contains, see [What is recorded](/integrate/mcp#what-is-recorded).
+
+## Enterprise governance
+
+Cursor provides enterprise controls relevant to MCP server deployment.
+
+- **MCP server trust management** — Enterprise admins can whitelist or blocklist specific MCP servers at the organization level. Ensure the Unleash MCP server is on the whitelist.
+- **Privacy mode** — Enforces zero data retention with AI providers. Enabled by default for team members. Does not affect MCP server communication, which goes directly to your Unleash instance.
+- **Agent sandbox** — Enforceable org-wide on Enterprise plans. Controls what the agent can execute autonomously.
+- **Audit logs** — Track administrative actions including MCP-related operations.
+- **SSO/SCIM** — SAML/OIDC authentication and automated user provisioning.
+
+For MCP server governance, commit `.cursor/mcp.json` to version control. This ensures all team members use the same MCP servers.
+
+<Tip>
+Use tool approval prompts for write operations like `release`, `kill_switch`, and `manage_flag`.
+Auto-run is appropriate for read-only operations like `search`, `inspect`, and `evaluate`.
+</Tip>
+
+## Troubleshooting
+
+<Accordion title="MCP server not appearing in Cursor">
+- Check `.cursor/mcp.json` for syntax errors
+- Verify the file is at the project root under `.cursor/`
+- Open Settings > Features > Model Context Protocol and toggle the server on
+- Restart Cursor after making changes
+- Check MCP logs via Output panel > "MCP Logs"
+</Accordion>
+
+<Accordion title="Environment variables not expanding">
+- Cursor uses `${env:NAME}` syntax (not `${NAME}` or `${VAR}`)
+- Restart your terminal and IDE after modifying your shell profile
+- Verify variables are exported: `echo $UNLEASH_BASE_URL`
+- If using `envFile`, verify the file path is correct and the file exists
+</Accordion>
+
+<Accordion title="Authentication failed">
+- Confirm your Unleash PAT is valid and has not expired
+- Check that the PAT has permissions to create and manage feature flags
+- Verify that `UNLEASH_BASE_URL` does not include `/api` at the end
+- Test directly: `curl -H "Authorization: $UNLEASH_PAT" "$UNLEASH_BASE_URL/api/admin/projects"`
+</Accordion>
+
+<Accordion title="Node.js not found">
+Local servers using npx require Node.js 24+. Verify with `node --version`. If Node.js is installed but not found by Cursor, check that the IDE inherits your shell PATH.
+</Accordion>
+
+<Accordion title="Tool approval prompts">
+By default, the agent requests approval before executing MCP tools. Configure auto-run in Settings or use `~/.cursor/permissions.json` for granular control. In the CLI, use `--approve-mcps`.
+</Accordion>
+
+<Accordion title="CLI shows 'not loaded (needs approval)'">
+`agent mcp list` may show "not loaded (needs approval)" even after running `agent mcp enable`. This is expected. MCP servers are lazy-loaded and only start when an agent session begins. Start an interactive session with `agent --approve-mcps` to auto-approve, or approve the server when prompted during your first session. Once approved, subsequent sessions load the server automatically.
+</Accordion>
+
+<Accordion title="Cloud Agent MCP access">
+Cloud Agents access MCP servers configured for the team. Ensure the Unleash MCP server is configured at the team level and credentials are set in the Cloud Agent Secrets tab.
+</Accordion>
+
+<Accordion title="envFile vs env interpolation">
+Use `envFile` for simplicity. Use `${env:NAME}` interpolation if you need per-variable control or mixing environment sources. Don't use both for the same variable.
+</Accordion>
+
+<Accordion title="Feedback is disabled">
+`send_feedback` returns this message if you declined the consent prompt, if Cursor couldn't show it, or if `UNLEASH_MCP_SEND_FEEDBACK` is set to `false`. To opt in, add `UNLEASH_MCP_SEND_FEEDBACK=true` to your `envFile` or to the `env` block of `.cursor/mcp.json`, then restart the server in **Settings > Features > Model Context Protocol**. To see the consent prompt again, delete `feedback_consent.json` from the [configuration directory](/integrate/mcp#consent). Feedback settings don't affect flag operations.
+</Accordion>
+
+## Related resources
+
+- [Unleash MCP server on GitHub](https://github.com/Unleash/unleash-mcp)
+- [Unleash MCP on cursor.directory](https://cursor.directory/plugins/mcp-unleash) (one-click install)
+- [Cursor and Unleash: Feature Flags Built into Your AI-First IDE](https://www.getunleash.io/blog/cursor-feature-flags-ai-first-ide)
+- [Cursor documentation](https://cursor.com/docs)
+- [Cursor MCP configuration](https://cursor.com/docs/mcp)
+- [Impact Metrics](/concepts/impact-metrics)
+- [Unleash architecture overview](/get-started/unleash-overview)
