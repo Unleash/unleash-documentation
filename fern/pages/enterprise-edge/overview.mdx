@@ -6,7 +6,7 @@ keywords: enterprise edge, edge, caching, scalability, performance, resilience, 
 og:site_name: Unleash
 og:title: Enterprise Edge Overview
 max-toc-depth: 3
-last-updated: May 27, 2026
+last-updated: December 17, 2026
 ---
 
 <Button small href="https://www.getunleash.io/plans" className="cta-button">Enterprise</Button>
@@ -24,7 +24,7 @@ Key features:
 - **Resilience**: Edge is designed to survive restarts and maintain functionality even if you lose connection to your Unleash server.
 - **Security**: Edge supports frontend applications without exposing sensitive data to end-users or to Unleash.
 
-Unleash Edge Enterprise is available as [hosted](#enterprise-edge-hosted) or [self-hosted](#enterprise-edge-self-hosted), see [Hosting options](/deploy/hosting-options#unleash-edge-options) for a detailed comparison.
+Unleash Enterprise Edge is available as [hosted](#enterprise-edge-hosted) or [self-hosted](#enterprise-edge-self-hosted), see [Hosting options](/deploy/hosting-options#unleash-edge-options) for a detailed comparison.
 
 ## How Edge works
 
@@ -89,6 +89,15 @@ Enterprise Edge hosted is available in the following data centers:
 **South America:**
 - sa-east-1 (São Paulo)
 
+### Routing and regional failover
+
+When you run Enterprise Edge hosted in more than one region, your SDKs use a single Edge URL. Latency-based DNS routing sends each client to the region that responds fastest for that client.
+
+Unleash monitors the health of each region. If a region is unreachable for 90 seconds, DNS stops resolving to that region and clients connect to the next closest healthy region. Failover is automatic and requires no change to your SDK configuration.
+
+While clients move to another region, SDKs keep evaluating flags from their local cache.
+
+For how Unleash Cloud handles availability and disaster recovery, see [Hosting options](/deploy/hosting-options#cloud-hosted) and [Scaling Unleash](/guides/scaling-unleash).
 
 ## Enterprise Edge self-hosted
 
@@ -141,9 +150,9 @@ These metrics help you identify bottlenecks, verify regional deployments, and en
 
 ## Unleash Edge OSS
 
-To better support customers operating at scale, we are shifting our development focus to Enterprise Edge
+To better support customers operating at scale, we are shifting our development focus to Unleash Enterprise Edge:
 
 - **Long-Term Support (LTS)**: The OSS version of Edge is in LTS as of **December 12, 2025**.
 - **End-of-life (EOL)**: The OSS version reaches EOL on **December 31, 2026**.
 
-We recommend all OSS Edge users [migrate to an Enterprise plan](https://www.getunleash.io/pricing) with access to Unleash Edge Enterprise.
+We recommend all OSS Edge users [migrate to an Enterprise plan](https://www.getunleash.io/pricing) with access to Unleash Enterprise Edge.
