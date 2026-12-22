@@ -4,7 +4,7 @@ description: "Learn how to configure self-hosted Unleash using Docker environmen
 max-toc-depth: 3
 og:title: Configure Unleash
 og:site_name: Unleash
-last-updated: November 30, 2026
+last-updated: December 21, 2026
 ---
 
 This guide explains how to configure your self-hosted Unleash instance when running it via [Docker Compose or the Docker CLI](/deploy/getting-started).
@@ -227,6 +227,7 @@ If emails fail to send or contain errors:
 | `HTTP_HOST`                      | `0.0.0.0`     | Host the Unleash server binds to inside the container.                                       |
 | `BASE_URI_PATH`                  | `/`           | Sets a base path for all Unleash routes (e.g., `/unleash`). Must start with `/` if not root. |
 | `CDN_PREFIX` |	N/A |	URL prefix for static UI assets, enabling serving from a CDN. Example: https://mycdn.com/unleash-assets. |
+| `TRUST_PROXY`                    | `true`        | Which reverse proxies Unleash trusts to set the `X-Forwarded-*` headers. See [Running Unleash behind a reverse proxy](#running-unleash-behind-a-reverse-proxy). |
 | `SERVER_KEEPALIVE_TIMEOUT`       | `15`          | Connection keepalive timeout in seconds.                                                       |
 | `SERVER_DISABLE_COMPRESSION`     | `false`       | Set to `true` to disable response compression, useful when configuring the application in a serverless environment.                                                  |
 | `GRACEFUL_SHUTDOWN_ENABLE`       | `true`        | Enables graceful shutdown on receiving `SIGINT` or `SIGTERM`.                                  |
@@ -300,7 +301,7 @@ Unleash exposes performance metrics in Prometheus format at `/internal-backstage
 
 ### Rate limiting
 
-Controls requests per minute per IP for specific API endpoints.
+Controls requests per minute per IP for specific API endpoints. For details on how Unleash determines the client's IP address, see [Running Unleash behind a reverse proxy](#running-unleash-behind-a-reverse-proxy).
 
 | Environment Variable                        | Default Value | Target Endpoint            |
 | :------------------------------------------ | :------------ | :------------------------- |
@@ -310,6 +311,29 @@ Controls requests per minute per IP for specific API endpoints.
 | `FRONTEND_METRICS_RATE_LIMIT_PER_MINUTE`  | `6000`        | POST `/api/frontend/metrics` |
 | `SIMPLE_LOGIN_LIMIT_PER_MINUTE`           | `10`          | POST `/auth/simple`        |
 | `CREATE_USER_RATE_LIMIT_PER_MINUTE`       | `20`          | POST `/api/admin/user-admin` |
+
+### Running Unleash behind a reverse proxy
+
+<Button small outlined className="version-button" href="/support/availability">v8.5</Button>
+
+Behind a load balancer or reverse proxy, Unleash reads the client's IP address and the request protocol from the `X-Forwarded-For` and `X-Forwarded-Proto` headers. Unleash uses the IP address for features such as [rate limiting](#rate-limiting), the [event log](/concepts/events#ip-address), and [login history](/concepts/login-history). The [Frontend API](/concepts/front-end-api) also uses it as the [`remoteAddress` context field](/concepts/unleash-context#the-remoteaddress-field) when an SDK doesn't send one.
+
+`TRUST_PROXY` controls which proxies Unleash trusts to set those headers. Set it to match the proxies in front of your instance. If Unleash trusts more than your own proxies, a client can send its own `X-Forwarded-For` header and choose the address Unleash sees.
+
+| Value                                                                              | Unleash trusts                          | Use it when |
+| :--------------------------------------------------------------------------------- | :-------------------------------------- | :---------- |
+| `true` (default)                                                                   | Every proxy.                            | Every request passes through a proxy that overwrites the `X-Forwarded-For` header. |
+| A number, such as `1`                                                              | That number of proxies, counting from the one closest to Unleash. | Every request passes through exactly that many proxies that set `X-Forwarded-For`. |
+| Comma-separated list of IP addresses or subnets, such as `10.0.1.0/24,192.168.1.1` | Proxies with those addresses.           | Your proxies have fixed addresses or a known range, and no client connects from that range. |
+| `false`                                                                            | No proxy.                               | Clients connect to Unleash directly. |
+
+If you set `TRUST_PROXY` to any other value, Unleash stops at startup with an error that names the setting.
+
+<Warning>
+
+If Unleash doesn't trust a proxy in front of it, every client appears to come from that proxy's address. If the untrusted proxy is the one that connects directly to Unleash and `SECURE_HEADERS` is `true`, sign-in also stops working, because Unleash treats every request as plain HTTP and doesn't set the session cookie.
+
+</Warning>
 
 ### Blocking requests to private network addresses
 
