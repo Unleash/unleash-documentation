@@ -6,7 +6,7 @@ description: Connect AI agents to Unleash with the Model Context Protocol (MCP).
 keywords: mcp, model context protocol, ai, llm, agents, coding assistants, claude, feature flags, automation, change requests
 max-toc-depth: 3
 slug: integrate/mcp
-last-updated: December 16, 2026
+last-updated: December 30, 2026
 ---
 
 The Unleash [Model Context Protocol](https://modelcontextprotocol.io) (MCP) server lets AI agents work with Unleash the way you work in the Unleash UI: find flags, release them, check who gets them, and see what changed.
@@ -93,22 +93,57 @@ To enable the remote MCP server on your instance:
 Only enable the remote MCP server if your organization allows the [OAuth 2.0 Dynamic Client Registration](https://datatracker.ietf.org/doc/html/rfc7591) (DCR) authorization workflow. DCR lets MCP clients self-register with your instance without prior administrator approval, which is required to support clients such as Claude Code that do not pre-register OAuth clients. Review your organization's policy before enabling this.
 </Warning>
 
+### Choose which apps can use browser login
+
+An admin chooses which apps can connect to the remote MCP server with browser login. This setting doesn't block apps that connect with a token, such as a personal access token or a service account token.
+
+<Note>
+This setting is currently available on [Unleash Cloud](/deploy/hosting-options) only. If you self-host Unleash, browser login works for Claude Code, Codex, Cursor, and OpenCode without any setup.
+</Note>
+
+To allow an app:
+
+1. In the Admin UI, go to **Admin settings > Remote MCP server**.
+2. In **Redirect URIs**, enter the redirect URIs from the app's documentation, one per line. The following table lists common examples.
+3. To allow apps that run on the user's own computer and use a `localhost` callback URL, such as Claude Code, Codex, Cursor, and OpenCode, turn on **Allow apps on the user's own computer**.
+4. Click **Save allowed apps**.
+
+| App | Redirect URIs |
+|---|---|
+| Claude on the web and Claude Desktop | `https://claude.ai/api/mcp/auth_callback`<br />`https://claude.com/api/mcp/auth_callback` |
+| ChatGPT | `https://chatgpt.com/connector_platform_oauth_redirect`<br />`https://chatgpt.com/connector/oauth/*` |
+| Cursor cloud agents | `https://www.cursor.com/agents/mcp/oauth/callback` |
+| Devin Cloud | `https://api.devin.ai/mcp/oauth/callback` |
+| Dust | `https://dust.tt/oauth/mcp/finalize`<br />`https://eu.dust.tt/oauth/mcp/finalize`<br />`https://app.dust.tt/oauth/mcp/finalize` |
+| Gemini Enterprise | `https://vertexaisearch.cloud.google.com/oauth-redirect` |
+| VS Code | `https://vscode.dev/redirect`<br />`https://insiders.vscode.dev/redirect`<br />Also turn on **Allow apps on the user's own computer**. |
+
 ### Connect a client
 
 Point your MCP client at the endpoint shown in **Admin settings > Remote MCP server**. You don't need an OAuth client ID or client secret. MCP clients register themselves with your instance the first time they connect.
 
-Authenticate with one of the following options:
+Authenticate with one of the following options. We recommend browser login, because it's the only option where the event log can show that a change was made through MCP. See [Identify MCP tokens and changes](#identify-mcp-tokens-and-changes).
 
 <Tabs>
 <Tab title="Browser login">
 
 Use this option if you are a developer connecting your own coding assistant.
 
-Configure your client without a token. When the client first connects, it opens your browser so you can log in to Unleash with your usual credentials. Unleash then issues a [personal access token](/concepts/api-tokens-and-client-keys#personal-access-tokens) that is valid for 24 hours, and your client uses it for all MCP requests. The token has the same permissions as your user. After 24 hours, log in again to get a new token.
+Configure your client without a token. When the client first connects, it opens your browser so you can log in to Unleash with your usual credentials.
+
+On Unleash Cloud, you then approve the app:
+
+1. Check the address on the page. An app chooses its own name, so use the address to confirm which app you're connecting.
+2. In **Stay connected for**, select **1 day**, **7 days**, or **30 days**. The default is 7 days.
+3. Click **Allow**. If you don't recognize the address, or you didn't start this login, click **Deny**.
+
+Unleash then issues a [personal access token](/concepts/api-tokens-and-client-keys#personal-access-tokens), and your client uses it for all MCP requests. The token has the same permissions as your user and is valid for the time you selected. When it expires, log in again. To disconnect the app sooner, [delete its token](#identify-mcp-tokens-and-changes).
+
+If you self-host Unleash, there is no approval step yet, and the token is valid for 24 hours.
 
 Leave any client ID and client secret fields in your client empty.
 
-Clients that run on your machine, such as Claude Code, can always use this option: after you log in, Unleash redirects back to them on `localhost`. Hosted clients, such as Claude on the web and [Devin Cloud](/integrate/devin), need Unleash to redirect to their own servers instead. Unleash supports a fixed list of hosted clients, but this support isn't enabled on every instance yet. If browser login fails in your client, use the **Personal access token** option instead.
+If Unleash refuses your app, ask your admin to [allow it](#choose-which-apps-can-use-browser-login).
 
 For example, in Claude Code:
 
@@ -128,7 +163,7 @@ codex mcp login unleash
 </Tab>
 <Tab title="Personal access token">
 
-Use this option if your client can't open a browser to log in, or if you want to control the token's lifetime yourself.
+Use this option if your client can't open a browser to log in, or if you need a token that lasts longer than browser login allows.
 
 Create a [personal access token](/concepts/api-tokens-and-client-keys#personal-access-tokens) in Unleash and configure your client to send it in the `Authorization` header. The client has the same permissions as your user. The token stays valid until the expiry date you set, so store it as you would any other secret.
 
@@ -536,7 +571,7 @@ The server returns failures to the agent as text, so the agent usually tells you
 
 **The agent can't connect to the server**: Check that `UNLEASH_BASE_URL` is a complete URL that includes the protocol, such as `https://your-instance.getunleash.io`, without `/api` at the end. Check that `UNLEASH_PAT` is set. For the local server, run `node --version` and confirm it's 24 or later.
 
-**Unauthorized (HTTP 401)**: Your token is invalid or has expired. Create a new token under **Profile** > **View profile settings** > **Personal API tokens**. For the remote server with browser login, log in again to get a new 24-hour token.
+**Unauthorized (HTTP 401)**: Your token is invalid or has expired. Create a new token under **Profile** > **View profile settings** > **Personal API tokens**. For the remote server with browser login, log in again to get a new token.
 
 **Forbidden (HTTP 403)**: Your token doesn't have permission for this action. Review the role and permissions of the user or service account in Unleash.
 
