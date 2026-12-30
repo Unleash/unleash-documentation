@@ -98,7 +98,7 @@ Only enable the remote MCP server if your organization allows the [OAuth 2.0 Dyn
 An admin chooses which apps can connect to the remote MCP server with browser login. This setting doesn't block apps that connect with a token, such as a personal access token or a service account token.
 
 <Note>
-This setting is currently available on [Unleash Cloud](/deploy/hosting-options) only. If you self-host Unleash, browser login works for Claude Code, Codex, Cursor, and OpenCode without any setup.
+This setting is currently available on [Unleash Cloud](/deploy/hosting-options) only. If you self-host Unleash, browser login works for [Claude Code](/integrate/claude-code), [Codex](/integrate/codex), [Cursor](/integrate/cursor), and [OpenCode](/integrate/opencode) without any setup.
 </Note>
 
 To allow an app:
@@ -113,7 +113,7 @@ To allow an app:
 | Claude on the web and Claude Desktop | `https://claude.ai/api/mcp/auth_callback`<br />`https://claude.com/api/mcp/auth_callback` |
 | ChatGPT | `https://chatgpt.com/connector_platform_oauth_redirect`<br />`https://chatgpt.com/connector/oauth/*` |
 | Cursor cloud agents | `https://www.cursor.com/agents/mcp/oauth/callback` |
-| Devin Cloud | `https://api.devin.ai/mcp/oauth/callback` |
+| [Devin Cloud](/integrate/devin#connect-devin-cloud) | `https://api.devin.ai/mcp/oauth/callback` |
 | Dust | `https://dust.tt/oauth/mcp/finalize`<br />`https://eu.dust.tt/oauth/mcp/finalize`<br />`https://app.dust.tt/oauth/mcp/finalize` |
 | Gemini Enterprise | `https://vertexaisearch.cloud.google.com/oauth-redirect` |
 | VS Code | `https://vscode.dev/redirect`<br />`https://insiders.vscode.dev/redirect`<br />Also turn on **Allow apps on the user's own computer**. |
